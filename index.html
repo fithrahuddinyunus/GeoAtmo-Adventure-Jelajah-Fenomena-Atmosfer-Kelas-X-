@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoAtmo Adventure: Jelajah Fenomena Atmosfer Kelas X (v1.0) — SMAN 1 Luwu</title>
+  <!-- Google Fonts: Poppins & Plus Jakarta Sans (SIL Open Font License) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            atmoDark: '#051829',
+            atmoNavy: '#0B3C5D',
+            atmoCard: '#0E2E4D',
+            atmoGold: '#F3B54A',
+            atmoCyan: '#38BDF8',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Poppins"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Fluid Typography (Tindak Lanjut LK-4 Prioritas Sedang untuk layar HP < 5 inci) */
+    :root {
+      --font-body: clamp(0.86rem, 2.4vw, 1.02rem);
+      --font-title: clamp(1.25rem, 3.8vw, 2.15rem);
+      --font-subtitle: clamp(1rem, 2.8vw, 1.35rem);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: var(--font-body);
+      background: radial-gradient(circle at 50% 0%, #114D75 0%, #0B3C5D 38%, #041322 100%);
+      color: #F1F5F9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .fluid-title {
+      font-size: var(--font-title);
+      line-height: 1.25;
+    }
+
+    .fluid-subtitle {
+      font-size: var(--font-subtitle);
+      line-height: 1.35;
+    }
+
+    .fluid-quiz-text {
+      font-size: clamp(0.88rem, 2.5vw, 1.06rem);
+      line-height: 1.55;
+    }
+
+    .glass-panel {
+      background: rgba(10, 42, 72, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .btn-game {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(243, 181, 74, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(243, 181, 74, 0); }
+    }
+    .pulse-gold {
+      animation: pulseGold 2.2s infinite;
+    }
+
+    .starfield {
+      background-image: 
+        radial-gradient(1.5px 1.5px at 14% 18%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(2px 2px at 46% 12%, rgba(56,189,248,0.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 78% 25%, rgba(243,181,74,0.8) 50%, transparent 100%),
+        radial-gradient(1px 1px at 88% 68%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 22% 76%, rgba(56,189,248,0.6) 50%, transparent 100%);
+    }
+
+    /* Styling Cetak Sertifikat Kelulusan */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #certificatePrintArea, #certificatePrintArea * {
+        visibility: visible !important;
+      }
+      #certificatePrintArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 24px !important;
+        background: #ffffff !important;
+        color: #0B3C5D !important;
+        border: 8px double #0B3C5D !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="starfield antialiased selection:bg-atmoGold selection:text-atmoDark flex flex-col justify-between">
+
+  <!-- Toast Notification Container (Pengganti alert()) -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-atmoNavy/95 backdrop-blur-md border-b border-atmoCyan/30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-atmoGold to-amber-600 flex items-center justify-center text-atmoDark font-extrabold shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8M3.6 15h16.8"></path>
+            <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-display font-bold text-sm sm:text-base text-atmoGold tracking-tight">GeoAtmo Adventure</span>
+            <span class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-md bg-atmoCyan/20 text-atmoCyan border border-atmoCyan/40">v1.0 Final</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate max-w-[195px] sm:max-w-none">SMAN 1 Luwu • Fithrahuddin Yunus Pawi, S.Si</p>
+        </div>
+      </div>
+
+      <!-- Status & Controls -->
+      <div class="flex items-center gap-2">
+        <div id="headerScoreBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-atmoDark/85 border border-atmoGold/40 text-xs font-bold text-atmoGold">
+          <span>⭐ Skor:</span>
+          <span id="topScoreVal">0</span>
+          <span class="text-slate-400">/ 1000</span>
+        </div>
+
+        <button id="btnAudioToggle" onclick="toggleAudio()" title="Kontrol Efek Suara (SFX)" class="btn-game p-2.5 rounded-xl bg-atmoDark/85 hover:bg-atmoDark border border-atmoCyan/40 text-atmoCyan flex items-center gap-1.5 text-xs font-semibold">
+          <span id="audioIcon">🔊</span>
+          <span class="hidden md:inline" id="audioLabel">SFX Aktif</span>
+        </button>
+
+        <button onclick="openModal('modalDashboard')" title="Dashboard Rekap Nilai Guru" class="btn-game p-2.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+          <span>📊</span>
+          <span class="hidden sm:inline">Rekap Guru</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 flex-1">
+
+    <!-- ==================== VIEW 1: BERANDA (HERO & IDENTITAS) ==================== -->
+    <section id="viewHome" class="space-y-6">
+      <div class="glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-atmoCyan/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-atmoGold/10 blur-2xl pointer-events-none"></div>
+
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <div class="flex-1 space-y-3 text-center md:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-atmoGold/15 border border-atmoGold/40 text-atmoGold text-xs font-bold">
+              <span>🏫 SMAN 1 LUWU • GEOGRAFI FASE E (KELAS X)</span>
+            </div>
+            <h1 class="font-display font-extrabold fluid-title text-white">
+              GeoAtmo Adventure: <span class="text-atmoCyan">Jelajah Fenomena Atmosfer</span> Kelas X (v1.0)
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Media pembelajaran gamifikasi Kurikulum Merdeka berbasis pendekatan <strong class="text-atmoGold">Deep Learning</strong> (<em>Mindful, Meaningful, & Joyful</em>). Taklukkan 5 lapisan atmosfer dari Troposfer hingga Eksosfer, amati simulasi cuaca, dan pecahkan studi kasus HOTS mitigasi bencana hidrometeorologi.
+            </p>
+            <!-- Creator Attribution Badge -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-atmoDark/85 border border-atmoCyan/30 text-xs sm:text-sm text-slate-200">
+              <span class="text-atmoGold">👨‍🏫</span>
+              <span>Guru Pengembang: <strong class="text-white">Fithrahuddin Yunus Pawi, S.Si</strong> <span class="text-atmoCyan">(Guru Geografi SMAN 1 Luwu)</span></span>
+            </div>
+          </div>
+
+          <!-- Atmospheric Emblem SVG -->
+          <div class="w-40 h-40 sm:w-48 sm:h-48 shrink-0 animate-float flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-2xl">
+              <circle cx="100" cy="100" r="92" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.55"/>
+              <circle cx="100" cy="100" r="76" fill="rgba(56, 189, 248, 0.08)" stroke="#38BDF8" stroke-width="2" opacity="0.75"/>
+              <circle cx="100" cy="100" r="60" fill="rgba(243, 181, 74, 0.1)" stroke="#F3B54A" stroke-width="2" opacity="0.88"/>
+              <circle cx="100" cy="100" r="44" fill="#0B3C5D" stroke="#38BDF8" stroke-width="2.5"/>
+              <path d="M78 88 Q92 76 108 84 T122 98 Q112 115 95 116 T76 102 Z" fill="#10B981" opacity="0.9"/>
+              <path d="M98 118 Q110 120 116 130 Q102 136 92 128 Z" fill="#10B981" opacity="0.85"/>
+              <ellipse cx="75" cy="72" rx="14" ry="6" fill="#FFFFFF" opacity="0.9"/>
+              <circle cx="152" cy="48" r="5" fill="#F3B54A"/>
+              <rect x="142" y="46" width="20" height="4" rx="1" fill="#38BDF8" transform="rotate(-30 152 48)"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Input Identitas Peserta Didik -->
+        <div class="mt-6 pt-6 border-t border-slate-700/70">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h2 class="font-display font-bold text-base sm:text-lg text-atmoGold flex items-center gap-2">
+              <span>🧑‍🎓 Akses Cepat Mulai Petualangan</span>
+            </h2>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+              🔀 Soal & Posisi Jawaban Teracak Otomatis Setiap Sesi
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6">
+              <label for="inputStudentName" class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap Siswa</label>
+              <input id="inputStudentName" type="text" placeholder="Ketik Nama Lengkap Anda..." onkeydown="if(event.key==='Enter') startAdventure()" class="w-full px-4 py-3 rounded-xl bg-atmoDark/90 border border-atmoCyan/40 text-white placeholder-slate-400 focus:outline-none focus:border-atmoGold text-sm font-medium" />
+            </div>
+            <div class="sm:col-span-3">
+              <label for="inputStudentClass" class="block text-xs font-semibold text-slate-300 mb-1">Kelas (SMAN 1 Luwu)</label>
+              <select id="inputStudentClass" class="w-full px-3 py-3 rounded-xl bg-atmoDark/90 border border-atmoCyan/40 text-white focus:outline-none focus:border-atmoGold text-sm font-semibold">
+                <option value="Kelas X.1">Kelas X.1</option>
+                <option value="Kelas X.2">Kelas X.2</option>
+                <option value="Kelas X.3">Kelas X.3</option>
+                <option value="Kelas X.4" selected>Kelas X.4</option>
+                <option value="Kelas X.5">Kelas X.5</option>
+                <option value="Kelas X.6">Kelas X.6</option>
+                <option value="Kelas X.7">Kelas X.7</option>
+                <option value="Kelas X.8">Kelas X.8</option>
+                <option value="Kelas X.9">Kelas X.9</option>
+                <option value="Kelas X.10">Kelas X.10</option>
+                <option value="Kelas X.11">Kelas X.11</option>
+                <option value="Kelas X.12">Kelas X.12</option>
+                <option value="Guru / Penguji">Guru / Penguji</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3 flex items-end">
+              <button onclick="startAdventure()" class="btn-game pulse-gold w-full py-3 px-4 rounded-xl bg-gradient-to-r from-atmoGold to-amber-500 text-atmoDark font-display font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+                <span>🚀 Mulai Petualangan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu Tombol Modal -->
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="openModal('modalInstructions')" class="btn-game p-3 rounded-xl bg-atmoDark/85 hover:bg-atmoDark border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+            <span>🧭</span> Petunjuk Misi
+          </button>
+          <button onclick="openModal('modalCP')" class="btn-game p-3 rounded-xl bg-atmoDark/85 hover:bg-atmoDark border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+            <span>🎯</span> CP & Tujuan
+          </button>
+          <button onclick="openModal('modalDashboard')" class="btn-game p-3 rounded-xl bg-atmoDark/85 hover:bg-atmoDark border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+            <span>📊</span> Rekap Nilai Guru
+          </button>
+          <button onclick="openModal('modalCredits')" class="btn-game p-3 rounded-xl bg-atmoDark/85 hover:bg-atmoDark border border-atmoCyan/40 text-atmoCyan text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+            <span>©️</span> Kredit Aset
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Fitur Utama -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="glass-panel rounded-2xl p-4 flex items-start gap-3">
+          <span class="text-2xl">🌍</span>
+          <div>
+            <h3 class="font-display font-bold text-sm text-atmoGold">5 Zona Lapisan Atmosfer</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Eksplorasi bertahap dari Troposfer, Stratosfer, Mesosfer, Termosfer hingga Eksosfer.</p>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 flex items-start gap-3">
+          <span class="text-2xl">🔀</span>
+          <div>
+            <h3 class="font-display font-bold text-sm text-atmoCyan">35+ Bank Soal HOTS Dinamis</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Setiap pemain mendapat kombinasi soal & posisi jawaban benar yang teracak otomatis.</p>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 flex items-start gap-3">
+          <span class="text-2xl">🏅</span>
+          <div>
+            <h3 class="font-display font-bold text-sm text-emerald-400">Refleksi & Sertifikat Otomatis</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Rekap nilai otomatis ke Dashboard Guru & unduh sertifikat kelulusan SMAN 1 Luwu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PETA MISI 5 ZONA (LEVEL LOCKING) ==================== -->
+    <section id="viewMap" class="hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold text-atmoCyan uppercase tracking-wider">Peta Ekspedisi Vertikal Atmosfer</span>
+            <h2 class="font-display font-extrabold fluid-subtitle text-white mt-0.5">
+              Penjelajah: <span id="mapStudentName" class="text-atmoGold">-</span> (<span id="mapStudentClass">-</span>)
+            </h2>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="px-3.5 py-2 rounded-xl bg-atmoDark border border-atmoGold/40 text-xs sm:text-sm font-bold text-atmoGold">
+              ⭐ Skor Total: <span id="mapScoreVal">0</span> / 1000
+            </div>
+            <button onclick="goHome()" class="btn-game px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white">
+              🏠 Beranda
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-4">
+          <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
+            <span>Progres Penjelajahan Atmosfer</span>
+            <span id="mapProgressText">0 / 5 Zona Selesai</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-atmoDark overflow-hidden border border-slate-700">
+            <div id="mapProgressBar" class="h-full bg-gradient-to-r from-atmoCyan to-atmoGold transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 5 Levels Cards -->
+        <div id="missionCardsContainer" class="mt-6 space-y-3"></div>
+
+        <!-- Banner Akhir Ketika Semua 5 Zona Selesai -->
+        <div id="allCompletedBanner" class="hidden mt-6 p-5 rounded-2xl bg-gradient-to-r from-emerald-900/90 to-teal-900/90 border-2 border-atmoGold text-center space-y-3">
+          <div class="text-3xl">🏆🎉</div>
+          <h3 class="font-display font-extrabold text-lg sm:text-xl text-atmoGold">Selamat! Seluruh 5 Zona Atmosfer Telah Ditaklukkan!</h3>
+          <p class="text-xs sm:text-sm text-slate-200">Lanjutkan ke Jurnal Refleksi Deep Learning untuk mengirim nilai ke Dashboard Rekap Guru dan mencetak Sertifikat Kelulusan SMAN 1 Luwu.</p>
+          <button onclick="openFinalReflection()" class="btn-game px-6 py-3 rounded-xl bg-atmoGold text-atmoDark font-display font-extrabold text-sm sm:text-base shadow-lg">
+            📜 Isi Refleksi & Klaim Sertifikat
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: TAHAP A - MATERI & SIMULASI INTERAKTIF ==================== -->
+    <section id="viewMaterial" class="hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-700/70 pb-4">
+          <div>
+            <span id="matLevelBadge" class="px-2.5 py-1 rounded-lg bg-atmoCyan/20 text-atmoCyan text-xs font-bold">LEVEL 1</span>
+            <h2 id="matTitle" class="font-display font-extrabold fluid-subtitle text-white mt-1.5">Troposfer: Zona Cuaca & Iklim</h2>
+          </div>
+          <button onclick="showView('viewMap')" class="btn-game px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white shrink-0">
+            ← Peta Misi
+          </button>
+        </div>
+
+        <!-- Step Indicator Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-atmoDark/90 border border-slate-700">
+          <div class="py-2 px-3 rounded-xl bg-atmoCyan text-atmoDark font-display font-bold text-xs sm:text-sm text-center">
+            Tahap A: Materi & Simulasi
+          </div>
+          <button onclick="startLevelQuiz()" class="py-2 px-3 rounded-xl hover:bg-slate-800 text-slate-300 font-display font-semibold text-xs sm:text-sm text-center transition">
+            Tahap B: Kuis Studi Kasus HOTS →
+          </button>
+        </div>
+
+        <!-- Interactive Visual Simulation Box -->
+        <div class="rounded-2xl bg-atmoDark/90 border border-atmoCyan/30 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold text-atmoGold flex items-center gap-1.5">
+              <span>🔬 SIMULASI INTERAKTIF FENOMENA ATMOSFER</span>
+            </span>
+            <span id="simAltitudeBadge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-atmoNavy text-atmoCyan border border-atmoCyan/30">
+              Ketinggian: 0 – 12 km
+            </span>
+          </div>
+
+          <div id="simulationWidget" class="rounded-xl bg-gradient-to-b from-sky-900/50 to-slate-900/90 border border-slate-700 p-4"></div>
+        </div>
+
+        <!-- Material Content -->
+        <div id="matContent" class="space-y-3 text-slate-200 text-sm sm:text-base leading-relaxed"></div>
+
+        <!-- Button to Quiz -->
+        <div class="pt-4 border-t border-slate-700/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-xs text-slate-300">Siap menguji pemahamanmu? Selesaikan <strong>3 Soal Studi Kasus HOTS Teracak</strong> (45 detik/soal, maks. 200 poin/level).</p>
+          <button onclick="startLevelQuiz()" class="btn-game w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-atmoGold to-amber-500 text-atmoDark font-display font-extrabold text-sm sm:text-base shadow-lg">
+            ⚡ Lanjut ke Tahap B: Kuis HOTS
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TAHAP B - KUIS STUDI KASUS HOTS ==================== -->
+    <section id="viewQuiz" class="hidden space-y-5">
+      <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
+          <div>
+            <span id="quizLevelLabel" class="text-xs font-bold text-atmoGold">LEVEL 1 • TROPOSFER</span>
+            <h3 id="quizProgressLabel" class="font-display font-bold text-base sm:text-lg text-white">Soal 1 dari 3</h3>
+          </div>
+
+          <!-- 45s Countdown Timer -->
+          <div id="timerBox" class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-atmoDark border-2 border-atmoCyan text-atmoCyan font-display font-extrabold text-base sm:text-lg">
+            <span>⏱️</span>
+            <span id="timerText">45s</span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-atmoDark/90 border border-slate-700">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              STUDI KASUS HOTS • GEOGRAFI FASE E
+            </span>
+            <span class="text-[11px] text-slate-400">🔀 Soal & Opsi Jawaban Teracak</span>
+          </div>
+          <p id="quizQuestionText" class="fluid-quiz-text font-semibold text-white">
+            Memuat pertanyaan...
+          </p>
+        </div>
+
+        <!-- Options Container -->
+        <div id="quizOptionsContainer" class="space-y-3"></div>
+
+        <!-- Instant Scientific Feedback Banner (BMKG RI) -->
+        <div id="quizFeedbackBanner" class="hidden rounded-2xl p-4 sm:p-5 border-2 space-y-2 transition-all">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 id="feedbackStatusTitle" class="font-display font-extrabold text-base sm:text-lg">✅ Jawaban Benar!</h4>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-slate-200">Rujukan Ilmiah: BMKG RI</span>
+          </div>
+          <p id="feedbackExplanationText" class="text-xs sm:text-sm leading-relaxed text-slate-100"></p>
+          <div class="pt-2 flex justify-end">
+            <button id="btnNextQuestion" onclick="nextQuestion()" class="btn-game px-5 py-2.5 rounded-xl bg-atmoGold text-atmoDark font-display font-bold text-xs sm:text-sm shadow">
+              Soal Berikutnya →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: HALAMAN AKHIR, REFLEKSI & SERTIFIKAT ==================== -->
+    <section id="viewFinal" class="hidden space-y-6">
+      <div class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="text-5xl animate-float">🏆</div>
+          <span id="finalPredicateBadge" class="inline-block px-3.5 py-1 rounded-full bg-atmoGold/20 border border-atmoGold text-atmoGold font-bold text-xs sm:text-sm">
+            PREDIKAT: MASTER ATMOSFER
+          </span>
+          <h2 class="font-display font-extrabold fluid-title text-white">
+            Rekapitulasi Akhir Penjelajahan
+          </h2>
+          <p class="text-slate-300 text-sm">
+            Peserta Didik: <strong id="finalNameDisplay" class="text-white">-</strong> • <strong id="finalClassDisplay" class="text-atmoCyan">-</strong> (SMAN 1 Luwu)
+          </p>
+        </div>
+
+        <!-- Score Summary -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 sm:p-4 rounded-2xl bg-atmoDark border border-atmoGold/40">
+            <p class="text-xs text-slate-400">Skor Akhir</p>
+            <p id="finalTotalScore" class="font-display font-extrabold text-xl sm:text-3xl text-atmoGold mt-1">0</p>
+            <p class="text-[11px] text-slate-400">Maks. 1000</p>
+          </div>
+          <div class="p-3 sm:p-4 rounded-2xl bg-atmoDark border border-atmoCyan/40">
+            <p class="text-xs text-slate-400">Jawaban Benar</p>
+            <p id="finalCorrectCount" class="font-display font-extrabold text-xl sm:text-3xl text-atmoCyan mt-1">0/15</p>
+            <p class="text-[11px] text-slate-400">Soal HOTS</p>
+          </div>
+          <div class="p-3 sm:p-4 rounded-2xl bg-atmoDark border border-emerald-500/40">
+            <p class="text-xs text-slate-400">Zona Tuntas</p>
+            <p class="font-display font-extrabold text-xl sm:text-3xl text-emerald-400 mt-1">5/5</p>
+            <p class="text-[11px] text-slate-400">100% Selesai</p>
+          </div>
+        </div>
+
+        <!-- Jurnal Refleksi Deep Learning -->
+        <div class="p-4 sm:p-6 rounded-2xl bg-atmoDark/90 border border-atmoCyan/40 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🌱</span>
+            <h3 class="font-display font-bold text-base sm:text-lg text-atmoGold">Jurnal Refleksi Deep Learning (Mindful & Meaningful)</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Tuliskan pemahaman bermakna yang kamu peroleh setelah menjelajahi 5 lapisan atmosfer serta komitmen aksi nyata mitigasi bencana/pelestarian lingkungan di lingkungan SMAN 1 Luwu:
+          </p>
+          <textarea id="inputReflection" rows="3" placeholder="Contoh: Saya memahami bahwa setiap lapisan atmosfer melindungi kehidupan di Bumi dan fenomena El Nino berdampak langsung pada kekeringan di Kabupaten Luwu. Komitmen saya adalah menghemat energi listrik, mengurangi plastik sekali pakai, dan aktif menanam pohon di sekolah..." class="w-full p-3.5 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm focus:outline-none focus:border-atmoGold"></textarea>
+          
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="submitAndOpenCertificate()" class="btn-game flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+              <span>📤 Kirim Nilai ke Dashboard Guru & Unduh Sertifikat</span>
+            </button>
+            <button onclick="showView('viewMap')" class="btn-game py-3 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold">
+              ← Kembali ke Peta
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-atmoDark/95 border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+    <p class="font-semibold text-slate-300">
+      © 2026 <span class="text-atmoGold">Fithrahuddin Yunus Pawi, S.Si</span> — Guru Mata Pelajaran Geografi SMAN 1 Luwu
+    </p>
+    <p class="mt-0.5 text-[11px]">
+      Program 10.000 Karya Digital Guru Dinas Pendidikan Provinsi Sulawesi Selatan • Lisensi CC BY-NC-SA 4.0
+    </p>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL 1: PETUNJUK MISI -->
+  <div id="modalInstructions" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="font-display font-bold text-lg text-atmoGold">🧭 Petunjuk Misi GeoAtmo Adventure</h3>
+        <button onclick="closeModal('modalInstructions')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <li><strong>Akses Mudah & Cepat:</strong> Masukkan Nama Lengkap dan pilih Kelas (misalnya <em>Kelas X.4 SMAN 1 Luwu</em>) di halaman beranda, lalu klik <em>Mulai Petualangan</em> tanpa perlu akun/kata sandi rumit.</li>
+        <li><strong>Jelajahi 5 Zona Vertikal:</strong> Mulai dari <strong>Level 1 (Troposfer)</strong>. Level berikutnya terbuka otomatis setelah level sebelumnya dituntaskan.</li>
+        <li><strong>Tahap A (Materi & Simulasi):</strong> Eksplorasi simulasi interaktif pada setiap lapisan atmosfer sebelum memulai kuis.</li>
+        <li><strong>Tahap B (Kuis HOTS Dinamis 45 Detik):</strong> Sistem secara otomatis memilih <strong>3 soal acak</strong> dari bank soal HOTS (35+ soal) dan <strong>mengacak urutan pilihan jawaban A, B, C, D</strong> di setiap sesi. Skor maksimal <strong>200 poin/zona</strong> (total <strong>1000 poin</strong>).</li>
+        <li><strong>Refleksi & Sertifikat:</strong> Isi Jurnal Refleksi Deep Learning di akhir misi untuk mengirim skor otomatis ke <strong>Dashboard Rekap Nilai Guru</strong> dan mengunduh <strong>Sertifikat Kelulusan</strong>.</li>
+      </ol>
+      <div class="pt-2 text-right">
+        <button onclick="closeModal('modalInstructions')" class="btn-game px-5 py-2.5 rounded-xl bg-atmoGold text-atmoDark font-bold text-sm">Siap Menjelajah! 👍</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CAPAIAN PEMBELAJARAN (CP) & TUJUAN PEMBELAJARAN -->
+  <div id="modalCP" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="font-display font-bold text-lg text-atmoCyan">🎯 Capaian & Tujuan Pembelajaran (Geografi Fase E)</h3>
+        <button onclick="closeModal('modalCP')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-atmoDark/90 border border-atmoCyan/30">
+          <p class="font-bold text-atmoGold mb-1">Capaian Pembelajaran (CP) Geografi Fase E — Kurikulum Merdeka:</p>
+          <p>Peserta didik mampu memahami konsep dasar ilmu geografi, peta/penginderaan jauh/SIG, penelitian geografi, dan fenomena geosfer (litosfer, <strong>atmosfer</strong>, hidrosfer, biosfer, dan antroposfer) serta menganalisis dampaknya terhadap kehidupan dan mitigasi bencana.</p>
+        </div>
+        <div>
+          <p class="font-bold text-atmoCyan mb-1.5">Tujuan Pembelajaran (TP) & Pendekatan Deep Learning:</p>
+          <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+            <li><strong>Mindful Learning:</strong> Peserta didik sadar penuh mengamati struktur vertikal 5 lapisan atmosfer (Troposfer hingga Eksosfer) dan keterkaitannya dengan keselamatan kehidupan di Bumi.</li>
+            <li><strong>Meaningful Learning:</strong> Peserta didik mampu menganalisis dinamika cuaca/iklim (El Nino, La Nina, gradien termometrik) dan mitigasi bencana hidrometeorologi secara kontekstual di Kabupaten Luwu, Sulawesi Selatan.</li>
+            <li><strong>Joyful Learning:</strong> Peserta didik berpartisipasi aktif dan antusias memecahkan studi kasus HOTS melalui tantangan gamifikasi interaktif.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-2 text-right">
+        <button onclick="closeModal('modalCP')" class="btn-game px-5 py-2.5 rounded-xl bg-atmoCyan text-atmoDark font-bold text-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DASHBOARD REKAP NILAI GURU -->
+  <div id="modalDashboard" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 gap-2">
+        <div>
+          <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Panel Monitoring Guru Geografi SMAN 1 Luwu</span>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white">📊 Dashboard Rekap Nilai & Refleksi Siswa</h3>
+        </div>
+        <button onclick="closeModal('modalDashboard')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-atmoDark border border-slate-700">
+          <p class="text-[11px] text-slate-400">Total Peserta</p>
+          <p id="dashTotalStudents" class="font-display font-extrabold text-lg sm:text-2xl text-white">0</p>
+        </div>
+        <div class="p-3 rounded-xl bg-atmoDark border border-slate-700">
+          <p class="text-[11px] text-slate-400">Rata-rata Skor</p>
+          <p id="dashAvgScore" class="font-display font-extrabold text-lg sm:text-2xl text-atmoGold">0</p>
+        </div>
+        <div class="p-3 rounded-xl bg-atmoDark border border-slate-700">
+          <p class="text-[11px] text-slate-400">Ketuntasan (≥800)</p>
+          <p id="dashPassRate" class="font-display font-extrabold text-lg sm:text-2xl text-emerald-400">0%</p>
+        </div>
+      </div>
+
+      <!-- Google Sheets API Webhook Configuration -->
+      <div class="p-3.5 rounded-xl bg-atmoDark/90 border border-atmoCyan/30 space-y-2">
+        <label for="inputWebhookUrl" class="block text-xs font-bold text-atmoCyan">
+          🔗 Integrasi Google Apps Script / Google Sheets API Webhook (Opsional Sinkronisasi Cloud):
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="inputWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-atmoGold" />
+          <button onclick="saveWebhookConfig()" class="btn-game px-4 py-2 rounded-lg bg-atmoCyan text-atmoDark font-bold text-xs shrink-0">
+            Simpan URL API
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Rekap -->
+      <div class="overflow-x-auto rounded-xl border border-slate-700">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-atmoDark text-atmoGold border-b border-slate-700">
+              <th class="p-3">No</th>
+              <th class="p-3">Nama Peserta Didik</th>
+              <th class="p-3">Kelas</th>
+              <th class="p-3">Skor</th>
+              <th class="p-3">Predikat</th>
+              <th class="p-3">Jurnal Refleksi Deep Learning</th>
+            </tr>
+          </thead>
+          <tbody id="dashboardTableBody" class="divide-y divide-slate-800 bg-slate-900/60"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <p class="text-[11px] text-slate-400">Guru Pengampu: <strong>Fithrahuddin Yunus Pawi, S.Si</strong> (SMAN 1 Luwu)</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copyDashboardSummary()" class="btn-game px-4 py-2 rounded-xl bg-atmoNavy hover:bg-sky-800 border border-atmoCyan/40 text-atmoCyan font-bold text-xs flex items-center gap-1.5">
+            <span>📋 Salin Rekap</span>
+          </button>
+          <button onclick="exportDashboardCSV()" class="btn-game px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
+            <span>📥 Unduh Excel / CSV</span>
+          </button>
+          <button onclick="closeModal('modalDashboard')" class="btn-game px-4 py-2 rounded-xl bg-slate-700 text-white font-semibold text-xs">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: TENTANG & KREDIT ASET -->
+  <div id="modalCredits" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="font-display font-bold text-lg text-atmoGold">©️ Tentang Karya & Kredit Lisensi Aset</h3>
+        <button onclick="closeModal('modalCredits')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-atmoDark/90 border border-atmoGold/40">
+          <p class="font-bold text-atmoGold">Pengembang & Pemilik Hak Cipta Karya Digital:</p>
+          <p class="mt-0.5"><strong>Fithrahuddin Yunus Pawi, S.Si</strong> — Guru Mata Pelajaran Geografi SMA Negeri 1 Luwu, Sulawesi Selatan.</p>
+          <p class="text-xs text-slate-400 mt-1">Program 10.000 Karya Digital Guru Dinas Pendidikan Provinsi Sulawesi Selatan Tahun 2026 • Lisensi <strong>CC BY-NC-SA 4.0</strong>.</p>
+        </div>
+        <ul class="list-disc list-inside space-y-1.5 text-slate-300">
+          <li><strong>Sumber Data Klimatologi & Mitigasi:</strong> Badan Meteorologi, Klimatologi, dan Geofisika (BMKG RI) — Domain Publik Informasi Edukasi.</li>
+          <li><strong>Ilustrasi & Ikon Grafis:</strong> Vektor SVG interaktif mandiri & inspirasi ikon edukasi Freepik / Flaticon (Atribusi Edukasi).</li>
+          <li><strong>Efek Suara (Audio FX):</strong> Web Audio API Synthesizer mandiri tanpa beban unduhan eksternal (Zero-Latency Audio).</li>
+          <li><strong>Tipografi & Framework UI:</strong> Google Fonts (<em>Poppins</em> & <em>Plus Jakarta Sans</em> — SIL Open Font License v1.1) & Tailwind CSS.</li>
+        </ul>
+      </div>
+      <div class="pt-2 text-right">
+        <button onclick="closeModal('modalCredits')" class="btn-game px-5 py-2.5 rounded-xl bg-atmoGold text-atmoDark font-bold text-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SERTIFIKAT KELULUSAN OTOMATIS -->
+  <div id="modalCertificate" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="max-w-3xl w-full space-y-4 my-auto">
+      <!-- Area Sertifikat Siap Cetak / Simpan PDF -->
+      <div id="certificatePrintArea" class="bg-white text-[#0B3C5D] rounded-2xl p-6 sm:p-10 border-8 border-double border-[#0B3C5D] shadow-2xl relative overflow-hidden">
+        <div class="text-center space-y-2 border-b-2 border-[#0B3C5D]/20 pb-4">
+          <p class="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#0B3C5D]">PEMERINTAH PROVINSI SULAWESI SELATAN • DINAS PENDIDIKAN</p>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-[#0B3C5D]">SMA NEGERI 1 LUWU</h2>
+          <p class="text-[11px] sm:text-xs text-slate-600">Program 10.000 Karya Digital Guru Tahun 2026 • Mata Pelajaran Geografi Fase E</p>
+        </div>
+
+        <div class="py-6 text-center space-y-3">
+          <span class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs tracking-wider uppercase border border-amber-300">
+            SERTIFIKAT KELULUSAN MISI
+          </span>
+          <p class="text-xs sm:text-sm text-slate-600">Diberikan dengan bangga kepada:</p>
+          <h3 id="certStudentName" class="font-display font-extrabold text-2xl sm:text-3xl text-[#0B3C5D] underline decoration-[#F3B54A] decoration-4 underline-offset-4">
+            NAMA PESERTA DIDIK
+          </h3>
+          <p id="certStudentClass" class="font-bold text-sm sm:text-base text-slate-700">Kelas X.4 — SMAN 1 Luwu</p>
+
+          <p class="text-xs sm:text-sm text-slate-700 max-w-xl mx-auto leading-relaxed pt-2">
+            Telah berhasil menuntaskan seluruh eksplorasi interaktif 5 lapisan atmosfer dan studi kasus HOTS pada game edukasi <strong>“GeoAtmo Adventure: Jelajah Fenomena Atmosfer Kelas X (v1.0)”</strong> dengan capaian:
+          </p>
+
+          <div class="inline-flex flex-wrap items-center justify-center gap-4 px-6 py-3 rounded-xl bg-slate-100 border border-slate-300 my-2">
+            <div>
+              <span class="block text-[10px] uppercase text-slate-500 font-bold">Skor Akhir</span>
+              <span id="certScoreVal" class="font-display font-extrabold text-lg sm:text-xl text-[#0B3C5D]">940 / 1000</span>
+            </div>
+            <div class="h-8 w-px bg-slate-300"></div>
+            <div>
+              <span class="block text-[10px] uppercase text-slate-500 font-bold">Predikat Lencana</span>
+              <span id="certBadgeVal" class="font-display font-extrabold text-sm sm:text-base text-amber-700">MASTER ATMOSFER</span>
+            </div>
+          </div>
+
+          <p id="certReflectionQuote" class="text-[11px] sm:text-xs italic text-slate-600 max-w-lg mx-auto">
+            "Komitmen menjaga kelestarian lingkungan dan kewaspadaan cuaca ekstrem di SMAN 1 Luwu."
+          </p>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-700">
+          <div class="text-center sm:text-left">
+            <p class="font-bold text-[#0B3C5D]">Karya Digital Guru Geografi SMAN 1 Luwu</p>
+            <p class="text-[11px] text-slate-500">Terverifikasi Sistem GeoAtmo Adventure v1.0</p>
+          </div>
+          <div class="text-center sm:text-right">
+            <p id="certDateVal" class="text-slate-600">Belopa (SMAN 1 Luwu), 23 November 2026</p>
+            <p class="font-bold text-[#0B3C5D] mt-0.5">Guru Mata Pelajaran Geografi,</p>
+            <div class="my-2 text-sky-700 font-mono text-[11px]">✓ Terverifikasi Digital • SMAN 1 Luwu</div>
+            <p class="font-extrabold text-sm text-[#0B3C5D] underline">Fithrahuddin Yunus Pawi, S.Si</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Unduh PNG, Cetak PDF, & Main Lagi -->
+      <div class="flex flex-wrap justify-end gap-2.5 no-print">
+        <button onclick="downloadCertificatePNG()" class="btn-game px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs sm:text-sm shadow flex items-center gap-2">
+          <span>🖼️ Unduh Gambar (PNG)</span>
+        </button>
+        <button onclick="window.print()" class="btn-game px-4 py-2.5 rounded-xl bg-atmoGold text-atmoDark font-display font-extrabold text-xs sm:text-sm shadow flex items-center gap-2">
+          <span>🖨️ Unduh / Cetak Sertifikat PDF</span>
+        </button>
+        <button onclick="restartNewSession()" class="btn-game px-4 py-2.5 rounded-xl bg-atmoCyan text-atmoDark font-display font-extrabold text-xs sm:text-sm shadow flex items-center gap-2">
+          <span>🔀 Main Lagi (Soal & Jawaban Baru Teracak)</span>
+        </button>
+        <button onclick="closeModal('modalCertificate')" class="btn-game px-4 py-2.5 rounded-xl bg-slate-700 text-white text-xs sm:text-sm font-semibold">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. WEB AUDIO API SYNTHESIZER (Zero-Latency Sound Effects — Tindak Lanjut LK-4)
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSFX(type) {
+      if (!audioEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.25);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.16, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.32);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.32);
+          });
+        }
+      } catch (e) {
+        // Fallback aman jika browser membatasi autoplay audio
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('audioIcon').textContent = audioEnabled ? '🔊' : '🔇';
+      document.getElementById('audioLabel').textContent = audioEnabled ? 'SFX Aktif' : 'SFX Bisu';
+      if (audioEnabled) playSFX('click');
+      showToast(audioEnabled ? 'Efek suara diaktifkan' : 'Efek suara dibisukan', 'info');
+    }
+
+    // ALGORITMA FISHER-YATES SHUFFLE (Pengacakan Soal & Pilihan Jawaban Setiap Sesi Akses)
+    function fisherYatesShuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // 2. BANK SOAL HOTS DINAMIS (5 LEVEL x 7 SOAL = 35 SOAL STUDI KASUS GEOGRAFI & BMKG)
+    // Setiap sesi baru memilih 3 soal acak per level (15 soal unik) & mengacak urutan opsi jawaban!
+    const LEVELS_DATA = [
+      {
+        id: 1,
+        name: 'Troposfer',
+        subtitle: 'Zona Cuaca & Fenomena El Nino/La Nina Lokal Luwu',
+        altitude: '0 – 12 km dpl',
+        color: 'from-sky-500 to-blue-700',
+        icon: '🌦️',
+        simType: 'troposphere',
+        materialHTML: `
+          <p><strong>Troposfer</strong> adalah lapisan atmosfer paling bawah (0–12 km di daerah tropis seperti Indonesia) tempat berlangsungnya seluruh dinamika <strong>cuaca dan iklim</strong> seperti pembentukan awan, hujan, angin monsun, dan badai petir.</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Gradien Termometrik:</strong> Setiap kenaikan ketinggian 100 meter, suhu udara turun rata-rata <strong>0,6°C</strong> (sehingga wilayah Pegunungan Latimojong dan Bastem di Kabupaten Luwu jauh lebih sejuk daripada pesisir Belopa di Teluk Bone).</li>
+            <li><strong>Fenomena El Nino & La Nina:</strong> El Nino menyebabkan pemanasan suhu muka laut di Pasifik Tengah sehingga curah hujan di Sulawesi Selatan menurun drastis (kekeringan), sedangkan La Nina memicu hujan lebat dan risiko banjir.</li>
+          </ul>
+        `,
+        questions: [
+          {
+            q: 'BMKG merilis peringatan dini terjadinya fenomena El Nino moderat hingga kuat di wilayah Sulawesi Selatan, termasuk Kabupaten Luwu. Dampak paling langsung yang harus diantisipasi oleh petani padi dan perkebunan di Luwu adalah...',
+            options: [
+              'Meningkatnya intensitas hujan lebat yang memicu banjir bandang sepanjang musim kemarau',
+              'Berkurangnya pembentukan awan hujan sehingga terjadi kekeringan panjang dan penurunan debit air irigasi',
+              'Penurunan suhu udara ekstrem di wilayah pesisir Teluk Bone hingga di bawah 10°C',
+              'Meningkatnya gelombang pasang akibat pembekuan air laut di Samudra Pasifik'
+            ],
+            correct: 1,
+            explanation: 'Pada saat El Nino, suhu permukaan laut di perairan Indonesia mendingin sementara Pasifik Tengah menghangat. Massa uap air tertarik ke arah Pasifik sehingga pembentukan awan hujan di Sulawesi Selatan berkurang drastis dan memicu kekeringan.'
+          },
+          {
+            q: 'Seorang pendaki bergerak dari pesisir Belopa (ketinggian 0 mdpl, suhu udara 31°C) menuju lereng Pegunungan Latimojong pada ketinggian 2.000 mdpl. Berdasarkan hukum gradien termometrik di lapisan Troposfer, berapakah perkiraan suhu udara di ketinggian tersebut?',
+            options: [
+              '19°C',
+              '25°C',
+              '12°C',
+              '29°C'
+            ],
+            correct: 0,
+            explanation: 'Setiap naik 100 meter di Troposfer, suhu turun 0,6°C. Untuk kenaikan 2.000 meter (20 × 100 m), penurunan suhu = 20 × 0,6°C = 12°C. Jadi suhu di 2.000 mdpl adalah 31°C - 12°C = 19°C.'
+          },
+          {
+            q: 'Mengapa sekitar 80% massa udara dan seluruh uap air atmosfer terkonsentrasi di lapisan Troposfer sehingga peristiwa cuaca hanya terjadi pada lapisan ini?',
+            options: [
+              'Karena lapisan Troposfer memiliki medan magnet terkuat yang menarik awan',
+              'Karena pengaruh gaya gravitasi Bumi paling kuat di permukaan dan adanya pemanasan langsung dari radiasi balik permukaan Bumi',
+              'Karena lapisan Troposfer bebas dari gas nitrogen dan oksigen',
+              'Karena suhu di Troposfer selalu konstan di angka 0°C dari bawah ke atas'
+            ],
+            correct: 1,
+            explanation: 'Gaya gravitasi Bumi menarik sebagian besar molekul gas dan uap air ke lapisan terbawah (Troposfer), sementara pemanasan permukaan Bumi oleh Matahari memicu arus konveksi udara yang membentuk awan dan hujan.'
+          },
+          {
+            q: 'Ketika fenomena La Nina aktif bersamaan dengan menghangatnya suhu muka laut di Teluk Bone, potensi bencana hidrometeorologi yang meningkat di daerah aliran sungai (DAS) Kabupaten Luwu adalah...',
+            options: [
+              'Kekeringan ekstrem dan gagal panen akibat ketiadaan awan hujan',
+              'Hujan berintensitas tinggi secara terus-menerus yang memicu banjir luapan sungai dan tanah longsor di wilayah perbukitan',
+              'Badai salju dan pembekuan jaringan pipa air bersih di wilayah dataran rendah',
+              'Hilangnya angin laut sehingga nelayan tidak dapat melaut sepanjang tahun'
+            ],
+            correct: 1,
+            explanation: 'La Nina memperkuat aliran massa udara basah menuju perairan Indonesia. Ditambah hangatnya perairan Teluk Bone, penguapan meningkat tajam sehingga memicu pertumbuhan awan hujan lebat dan risiko banjir/longsor.'
+          },
+          {
+            q: 'Massa udara lembap yang bertiup dari Teluk Bone dipaksa naik mendaki lereng Pegunungan Latimojong bagian timur sehingga mengalami pendinginan adiabatik dan menurunkan hujan lebat di lereng tersebut. Jenis hujan yang terjadi adalah...',
+            options: [
+              'Hujan Zenithal (Konveksi)',
+              'Hujan Orografis',
+              'Hujan Frontal',
+              'Hujan Asam Vulkanik'
+            ],
+            correct: 1,
+            explanation: 'Hujan orografis terjadi ketika massa udara lembap terhalang pegunungan sehingga dipaksa naik, mendingin, berkondensasi membentuk awan, dan menjatuhkan hujan di lereng yang menghadap arah datangnya angin.'
+          },
+          {
+            q: 'Pada siang hari yang terik di wilayah pesisir Belopa, daratan lebih cepat panas dibandingkan perairan Teluk Bone sehingga tekanan udara di darat lebih rendah. Kondisi ini membangkitkan pergerakan udara lokal berupa...',
+            options: [
+              'Angin darat yang bertiup dari pegunungan menuju laut lepas',
+              'Angin laut yang bertiup dari Teluk Bone menuju daratan Belopa membawa udara lebih sejuk',
+              'Angin fohn kering yang membakar tanaman perkebunan',
+              'Angin siklon tropis berkecepatan di atas 250 km/jam'
+            ],
+            correct: 1,
+            explanation: 'Pada siang hari tekanan udara di darat lebih rendah (panas) daripada di laut (lebih sejuk), sehingga udara bergerak dari laut ke darat sebagai angin laut.'
+          },
+          {
+            q: 'Lapisan peralihan tipis di bagian puncak Troposfer (ketinggian ~12–16 km di ekuator) yang berfungsi menahan uap air agar tidak naik ke lapisan Stratosfer disebut...',
+            options: [
+              'Stratopause',
+              'Tropopause',
+              'Mesopause',
+              'Termopause'
+            ],
+            correct: 1,
+            explanation: 'Tropopause adalah zona batas antara Troposfer dan Stratosfer di mana penurunan suhu berhenti, bertindak sebagai tutup alami yang menahan hampir seluruh uap air dan awan tetap berada di Troposfer.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: 'Stratosfer',
+        subtitle: 'Lapisan Ozon & Penerbangan Jet',
+        altitude: '12 – 50 km dpl',
+        color: 'from-indigo-500 to-purple-700',
+        icon: '🛡️',
+        simType: 'stratosphere',
+        materialHTML: `
+          <p><strong>Stratosfer</strong> berada pada ketinggian 12–50 km di atas permukaan Bumi. Lapisan ini memiliki kondisi udara yang sangat stabil dan kering (bebas awan cuaca) sehingga menjadi jalur ideal penerbangan pesawat jet komersial.</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Lapisan Ozon (O₃):</strong> Terkonsentrasi pada ketinggian 20–35 km, berfungsi menyerap hingga 97–99% radiasi <strong>Ultraviolet (UV-B & UV-C)</strong> berbahaya dari Matahari.</li>
+            <li><strong>Inversi Suhu:</strong> Suhu di Stratosfer justru <strong>meningkat</strong> seiring bertambahnya ketinggian karena molekul ozon menyerap energi radiasi UV Matahari.</li>
+          </ul>
+        `,
+        questions: [
+          {
+            q: 'Pilot pesawat jet komersial jarak jauh sering menaikkan ketinggian terbang hingga memasuki bagian bawah lapisan Stratosfer (sekitar 12–15 km) saat terjadi badai petir di bawahnya. Alasan ilmiah paling tepat di balik keputusan tersebut adalah...',
+            options: [
+              'Lapisan Stratosfer memiliki kandungan oksigen paling melimpah untuk pembakaran mesin jet',
+              'Lapisan Stratosfer bebas dari pergolakan awan kumulonimbus, turbulensi cuaca, dan uap air',
+              'Suhu di Stratosfer sangat dingin (-90°C) sehingga mencegah mesin pesawat mengalami panas berlebih',
+              'Gaya gravitasi di Stratosfer hilang sepenuhnya sehingga pesawat tidak membutuhkan bahan bakar'
+            ],
+            correct: 1,
+            explanation: 'Stratosfer berada di atas puncak awan hujan (tropopause), memiliki sirkulasi udara horizontal yang sangat stabil, kering, dan bebas badai petir sehingga penerbangan jauh lebih aman.'
+          },
+          {
+            q: 'Penggunaan gas Chlorofluorocarbon (CFC) pada pendingin ruangan (AC) dan aerosol lama terbukti merusak ikatan molekul Ozon (O₃) di Stratosfer. Apabila penipisan lapisan ozon terus berlanjut, dampak ekologis jangka panjang bagi wilayah tropis adalah...',
+            options: [
+              'Menurunnya intensitas cahaya tampak sehingga fotosintesis tanaman terhenti total',
+              'Meningkatnya paparan radiasi UV-B ke permukaan Bumi yang memicu kanker kulit, katarak, dan kerusakan fitoplankton laut',
+              'Terjadinya hujan asam pekat setiap hari di seluruh permukaan samudra',
+              'Berubahnya arah rotasi Bumi akibat hilangnya tekanan udara di Stratosfer'
+            ],
+            correct: 1,
+            explanation: 'Lapisan ozon menyaring radiasi UV-B Matahari. Penipisan ozon meningkatkan indeks UV ekstrem di permukaan Bumi yang merusak DNA sel makhluk hidup, memicu kanker kulit, katarak, serta mematikan fitoplankton laut.'
+          },
+          {
+            q: 'Grafik profil vertikal atmosfer menunjukkan bahwa suhu udara di Stratosfer naik dari sekitar -55°C di bagian bawah menjadi sekitar 0°C di bagian puncak (stratopause). Penyebab utama fenomena kenaikan suhu ini adalah...',
+            options: [
+              'Pantulan panas langsung dari aspal dan gedung perkotaan di permukaan Bumi',
+              'Proses penyerapan radiasi ultraviolet (UV) Matahari oleh molekul gas Ozon (O₃) yang melepaskan energi panas',
+              'Gesekan terus-menerus antara meteorit dan gas hidrogen',
+              'Aktivitas letusan gunung api strato yang menembus hingga ketinggian 50 km'
+            ],
+            correct: 1,
+            explanation: 'Reaksi fotokimia pembentukan dan pemecahan molekul ozon (O₃) menyerap radiasi UV Matahari secara intensif dan mengubahnya menjadi energi panas, menciptakan inversi suhu di Stratosfer.'
+          },
+          {
+            q: 'Letusan gunung api eksplosif berskala besar dapat menyemburkan aerosol sulfat hingga menembus lapisan Stratosfer dan bertahan selama 1–2 tahun karena tidak tersapu hujan. Dampak iklim global dari fenomena tersebut adalah...',
+            options: [
+              'Suhu rata-rata permukaan Bumi menurun sementara karena aerosol sulfat memantulkan sebagian radiasi Matahari kembali ke angkasa',
+              'Suhu permukaan laut meningkat drastis hingga 10°C dalam satu minggu',
+              'Terbentuknya awan kumulonimbus permanen di ketinggian 45 km',
+              'Berhentinya hembusan angin pasat di seluruh wilayah khatulistiwa'
+            ],
+            correct: 0,
+            explanation: 'Aerosol sulfat di Stratosfer menyebar secara global dan bertindak seperti perisai tipis yang memantulkan radiasi surya, menyebabkan pendinginan global sementara (volcanic winter).'
+          },
+          {
+            q: 'Kesepakatan internasional Protokol Montreal tahun 1987 berhasil mendorong pemulihan lapisan ozon secara bertahap dengan cara...',
+            options: [
+              'Melarang seluruh penerbangan pesawat komersial di atas ketinggian 10 km',
+              'Menghentikan produksi dan penggunaan bahan perusak ozon (BPO) seperti CFC dan menggantinya dengan bahan ramah ozon',
+              'Menyemprotkan gas karbon dioksida ke Stratosfer setiap bulan',
+              'Membangun kubah kaca raksasa di atas benua Antartika'
+            ],
+            correct: 1,
+            explanation: 'Protokol Montreal mengatur penghapusan bertahap senyawa CFC, halon, dan bahan kimia perusak ozon lainnya sehingga konsentrasi ozon stratosfer perlahan pulih.'
+          },
+          {
+            q: 'Perbedaan mendasar antara ozon yang berada di lapisan Stratosfer ("ozon baik") dengan ozon yang terbentuk di permukaan tanah/Troposfer ("ozon buruk") adalah...',
+            options: [
+              'Ozon di Stratosfer melindungi Bumi dari radiasi UV, sedangkan ozon di permukaan tanah merupakan polutan kabut asap yang merusak saluran pernapasan',
+              'Ozon di Stratosfer berwarna merah pekat, sedangkan ozon di Troposfer berbentuk cair',
+              'Ozon di Stratosfer hanya terbentuk pada malam hari, sedangkan di Troposfer hanya saat hujan',
+              'Keduanya tidak memiliki perbedaan rumus kimia maupun dampak bagi kehidupan'
+            ],
+            correct: 0,
+            explanation: 'Secara kimia sama (O₃), namun pada ketinggian 20–35 km ia menyaring sinar UV berbahaya, sedangkan di permukaan tanah ia terbentuk dari reaksi polutan kendaraan bermotor yang mengiritasi paru-paru.'
+          },
+          {
+            q: 'Balon cuaca radiosonde milik BMKG dilepaskan setiap hari membawa sensor suhu, kelembapan, dan tekanan udara hingga mencapai ketinggian ~30–35 km di lapisan Stratosfer sebelum akhirnya pecah karena...',
+            options: [
+              'Terbakar oleh suhu panas 1.500°C di ketinggian tersebut',
+              'Tekanan udara luar di Stratosfer sangat rendah sehingga gas hidrogen/helium di dalam balon memuai melampaui batas elastisitas karet balon',
+              'Tertabrak oleh satelit geostasioner yang mengorbit rendah',
+              'Membeku menjadi kristal besi akibat hujan es di Stratosfer'
+            ],
+            correct: 1,
+            explanation: 'Semakin tinggi posisi balon di Stratosfer, tekanan atmosfer luar semakin mengecil sehingga volume gas di dalam balon terus mengembang hingga balon pecah dan sensor turun memakai parasut.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: 'Mesosfer',
+        subtitle: 'Perisai Meteor & Suhu Ekstrem Dingin',
+        altitude: '50 – 80 km dpl',
+        color: 'from-blue-700 to-slate-900',
+        icon: '☄️',
+        simType: 'mesosphere',
+        materialHTML: `
+          <p><strong>Mesosfer</strong> terletak pada ketinggian 50–80 km dpl. Lapisan ini merupakan <strong>perisai pelindung utama Bumi</strong> dari benda-benda luar angkasa seperti meteoroid.</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Pembakaran Meteor:</strong> Benda langit yang melaju puluhan kilometer per detik mengalami gesekan hebat dengan molekul udara Mesosfer sehingga terbakar habis menjadi fenomena <em>bintang jatuh</em> sebelum mencapai permukaan Bumi.</li>
+            <li><strong>Suhu Ekstrem Dingin:</strong> Suhu kembali turun drastis hingga mencapai <strong>-90°C</strong> di puncak Mesosfer (mesopause), menjadikannya lapisan paling dingin di atmosfer Bumi.</li>
+          </ul>
+        `,
+        questions: [
+          {
+            q: 'Setiap hari jutaan partikel meteoroid memasuki atmosfer Bumi dengan kecepatan tinggi, namun sangat jarang yang menghantam permukiman penduduk. Mekanisme perlindungan yang terjadi pada lapisan Mesosfer adalah...',
+            options: [
+              'Meteoroid dipantulkan kembali ke luar angkasa oleh lapisan awan es tebal',
+              'Gesekan berkecepatan tinggi antara meteoroid dan molekul gas di Mesosfer menghasilkan panas ekstrem yang membakar habis batuan meteor',
+              'Medan gravitasi di Mesosfer menolak seluruh benda padat yang berasal dari luar angkasa',
+              'Meteoroid larut oleh uap air asam sulfat di lapisan Mesosfer'
+            ],
+            correct: 1,
+            explanation: 'Kecepatan meteoroid yang mencapai 11–72 km/detik memampatkan udara di depannya sehingga menghasilkan panas gesekan ribuan derajat Celsius yang membakar habis meteoroid sebelum menyentuh tanah.'
+          },
+          {
+            q: 'Para peneliti atmosfer menyebut lapisan Mesosfer sebagai "Ignorosphere" (lapisan yang paling sulit diteliti secara langsung). Mengapa instrumen penelitian konvensional sulit bertahan lama di Mesosfer?',
+            options: [
+              'Karena suhu Mesosfer mencapai +1.500°C yang melelehkan seluruh logam',
+              'Terlalu tinggi untuk dijangkau balon cuaca/pesawat, namun terlalu rendah dan padat gesekan bagi orbit satelit luar angkasa',
+              'Karena lapisan Mesosfer dipenuhi badai petir dan hujan es abadi',
+              'Karena sinyal radio tidak dapat menembus lapisan Troposfer di bawahnya'
+            ],
+            correct: 1,
+            explanation: 'Balon cuaca maksimal mencapai ~35–40 km (Stratosfer), sedangkan satelit mengorbit di atas 160 km karena hambatan udara di Mesosfer akan menjatuhkan satelit. Oleh karena itu, Mesosfer hanya bisa diteliti singkat memakai roket sonda.'
+          },
+          {
+            q: 'Pada puncak Mesosfer (mesopause, ketinggian ~80–85 km), suhu udara turun hingga -90°C sehingga terkadang terbentuk awan bercahaya malam yang sangat tinggi yang disebut...',
+            options: [
+              'Awan Kumulonimbus (Cb)',
+              'Awan Noctilucent (awan mesosfer kutub)',
+              'Awan Nimbostratus',
+              'Kabut Adveksi Pesisir'
+            ],
+            correct: 1,
+            explanation: 'Awan Noctilucent terbentuk dari kristal es mikroskopis pada debu meteor di puncak Mesosfer yang sangat dingin (-90°C) dan memantulkan cahaya Matahari saat senja atau fajar.'
+          },
+          {
+            q: 'Mengapa profil suhu di lapisan Mesosfer kembali menurun tajam seiring bertambahnya ketinggian (berkebalikan dengan Stratosfer)?',
+            options: [
+              'Karena konsentrasi gas Ozon (O₃) yang menyerap sinar UV sudah sangat berkurang dan pemanasan radiasi dari bawah semakin jauh',
+              'Karena di Mesosfer terdapat bongkahan es raksasa yang mengapung bebas',
+              'Karena sinar Matahari tidak mampu menembus bagian puncak atmosfer',
+              'Karena tekanan udara di Mesosfer sepuluh kali lebih besar daripada di permukaan laut'
+            ],
+            correct: 0,
+            explanation: 'Di atas stratopause, kandungan ozon menurun drastis sehingga penyerapan radiasi UV berkurang, sementara sumber panas dari permukaan Bumi juga sangat jauh, membuat suhu turun hingga -90°C.'
+          },
+          {
+            q: 'Ketika wahana antariksa atau kapsul astronot kembali dari orbit menuju Bumi, bagian bawah kapsul wajib dilengkapi perisai panas (heat shield) keramik khusus karena saat melintasi Mesosfer akan terjadi...',
+            options: [
+              'Pembekuan bahan bakar roket secara tiba-tiba pada suhu -90°C',
+              'Kompresi dan gesekan aerodinamis dengan molekul udara yang memanaskan permukaan kapsul hingga lebih dari 1.600°C',
+              'Tarikan medan magnet yang membalikkan arah gerak kapsul ke luar angkasa',
+              'Hantaman hujan es berkecepatan supersonik'
+            ],
+            correct: 1,
+            explanation: 'Saat memasuki lapisan atmosfer yang mulai padat seperti Mesosfer pada kecepatan hipersonik, udara di depan kapsul terkompresi hebat sehingga menimbulkan plasma panas ekstrem.'
+          },
+          {
+            q: 'Apabila sebuah batuan asteroid berukuran cukup besar tidak habis terbakar seluruhnya saat melintasi lapisan Mesosfer dan sisa batuannya berhasil jatuh mencapai permukaan Bumi, sisa batuan tersebut dinamakan...',
+            options: [
+              'Meteoroid',
+              'Meteorit',
+              'Komet Perihelion',
+              'Sabuk Kuiper'
+            ],
+            correct: 1,
+            explanation: 'Meteoroid adalah batuan di luar angkasa, meteor adalah kilatan cahaya saat terbakar di Mesosfer, sedangkan meteorit adalah sisa batuan yang berhasil mencapai permukaan Bumi.'
+          },
+          {
+            q: 'Selain fenomena meteor, di bagian atas lapisan Mesosfer kadang teramati kilatan pelepasan muatan listrik berdurasi milidetik berwarna kemerahan di atas badai petir besar yang dikenal oleh ilmuwan atmosfer sebagai...',
+            options: [
+              'Red Sprites (fenomena kilat atmosfer atas)',
+              'Pelangi Ganda Troposfer',
+              'Angin Pasat Tenggara',
+              'Halo Matahari'
+            ],
+            correct: 0,
+            explanation: 'Red Sprites adalah fenomena pelepasan listrik skala besar di lapisan Mesosfer (ketinggian 50–80 km) yang dipicu oleh sambaran petir kuat dari awan badai di bawahnya.'
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: 'Termosfer / Ionosfer',
+        subtitle: 'Gelombang Radio & Fenomena Aurora',
+        altitude: '80 – 700 km dpl',
+        color: 'from-emerald-600 to-teal-900',
+        icon: '🌌',
+        simType: 'thermosphere',
+        materialHTML: `
+          <p><strong>Termosfer</strong> (80–700 km dpl) memiliki suhu yang melonjak drastis hingga <strong>+1.500°C</strong> karena menyerap radiasi sinar-X dan UV berenergi tinggi dari Matahari.</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Lapisan Ionosfer:</strong> Bagian bawah Termosfer mengalami ionisasi oleh radiasi Matahari sehingga kaya akan elektron dan ion bermuatan listrik yang memantulkan <strong>gelombang radio jarak jauh</strong>.</li>
+            <li><strong>Fenomena Aurora:</strong> Tumbukan partikel angin Matahari dengan atom oksigen dan nitrogen di Termosfer sekitar kutub Bumi menghasilkan cahaya indah <em>Aurora Borealis</em> (utara) dan <em>Aurora Australis</em> (selatan).</li>
+          </ul>
+        `,
+        questions: [
+          {
+            q: 'Siaran radio gelombang pendek (SW/HF) dari luar negeri dapat diterima dengan jelas di wilayah Indonesia pada malam hari. Fenomena fisika di lapisan Ionosfer (Termosfer) yang memungkinkan hal ini adalah...',
+            options: [
+              'Gelombang radio dibekukan oleh kristal es di puncak Troposfer',
+              'Partikel bermuatan listrik (ion dan elektron bebas) di Ionosfer memantulkan kembali gelombang radio ke permukaan Bumi melampaui kelengkungan cakrawala',
+              'Angin pasat membawa gelombang suara secara fisik melintasi samudra',
+              'Lapisan ozon mengubah gelombang radio menjadi cahaya tampak'
+            ],
+            correct: 1,
+            explanation: 'Ionosfer mengandung lapisan ion dan elektron bebas hasil ionisasi radiasi Matahari yang bertindak seperti cermin bagi gelombang radio frekuensi tinggi (HF), memantulkannya kembali ke Bumi hingga ribuan kilometer.'
+          },
+          {
+            q: 'Walaupun termometer teoretis di lapisan Termosfer dapat mencatat suhu hingga 1.500°C, seorang astronot yang berada di luar Stasiun Luar Angkasa Internasional (ISS) tidak akan merasa kepanasan oleh udara di sekitarnya. Penjelasan ilmiah yang tepat adalah...',
+            options: [
+              'Karena baju astronot terbuat dari es kering yang terus mencair',
+              'Kerapatan molekul gas di Termosfer sangat renggang (hampir hampa udara) sehingga transfer energi panas melalui konduksi ke tubuh sangat kecil',
+              'Karena Matahari tidak pernah menyinari lapisan Termosfer',
+              'Karena angin kencang di Termosfer mendinginkan seluruh benda logam secara instan'
+            ],
+            correct: 1,
+            explanation: 'Suhu mengukur kecepatan rata-rata gerak partikel, sedangkan panas bergantung pada jumlah partikel yang bertumbukan. Di Termosfer, molekul gas sangat jarang sehingga hampir tidak ada tumbukan molekul yang mentransfer panas.'
+          },
+          {
+            q: 'Ketika terjadi badai geomagnetik kuat akibat lontaran massa korona Matahari (Solar Flare), langit di sekitar lingkaran kutub Bumi menampilkan tirai cahaya hijau dan ungu yang disebut Aurora. Proses terbentuknya Aurora terjadi karena...',
+            options: [
+              'Pantulan lampu kota-kota besar di belahan Bumi utara pada awan stratus',
+              'Partikel bermuatan dari angin Matahari dibelokkan medan magnet Bumi menuju kutub dan mengeksitasi atom oksigen serta nitrogen di Termosfer',
+              'Pembakaran ribuan meteorit secara bersamaan di lapisan Troposfer',
+              'Pembiasan cahaya bulan purnama oleh kristal garam di atmosfer'
+            ],
+            correct: 1,
+            explanation: 'Medan magnet Bumi mengarahkan partikel bermuatan dari angin Matahari masuk ke atmosfer atas di daerah kutub, mengeksitasi atom oksigen (cahaya hijau/merah) dan nitrogen (biru/ungu) di Termosfer.'
+          },
+          {
+            q: 'Stasiun Luar Angkasa Internasional (ISS) mengorbit Bumi pada ketinggian sekitar 400 km di dalam lapisan Termosfer. Karena masih terdapat sedikit gesekan molekul udara tipis pada ketinggian ini, maka secara berkala ISS harus...',
+            options: [
+              'Menyalakan mesin pendorong (reboost) untuk menaikkan kembali ketinggian orbitnya agar tidak perlahan turun ke atmosfer yang lebih padat',
+              'Menurunkan jangkar besi ke puncak pegunungan tertinggi',
+              'Mematikan seluruh panel surya agar tidak tertiup angin topan',
+              'Mengisi tangki dengan awan kumulonimbus untuk menambah daya apung'
+            ],
+            correct: 0,
+            explanation: 'Gesekan udara tipis di Termosfer (atmospheric drag) perlahan mengurangi kecepatan orbit ISS sehingga ketinggiannya turun beberapa kilometer per bulan dan perlu dinaikkan kembali secara berkala.'
+          },
+          {
+            q: 'Saat terjadi badai Matahari (Solar Storm) ekstrem yang mengganggu kestabilan lapisan Ionosfer, dampak teknologi yang paling sering dialami di Bumi adalah...',
+            options: [
+              'Gangguan komunikasi radio frekuensi tinggi (HF), penurunan akurasi sinyal navigasi GPS, hingga fluktuasi jaringan listrik',
+              'Terjadinya tsunami besar di seluruh samudra tropis',
+              'Meningkatnya curah hujan es di wilayah khatulistiwa selama 6 bulan',
+              'Terhentinya seluruh aliran air sungai menuju laut'
+            ],
+            correct: 0,
+            explanation: 'Badai Matahari mengubah kerapatan elektron di Ionosfer secara tiba-tiba sehingga membiaskan sinyal satelit GPS dan mengganggu pemantulan gelombang radio komunikasi.'
+          },
+          {
+            q: 'Mengapa fenomena cahaya Aurora hampir tidak pernah terlihat di langit wilayah khatulistiwa seperti Indonesia/Kabupaten Luwu, melainkan hanya di wilayah lintang tinggi sekitar kutub?',
+            options: [
+              'Karena garis medan magnet Bumi (magnetosfer) menukik masuk ke atmosfer di sekitar kutub utara dan kutub selatan magnetik',
+              'Karena di wilayah khatulistiwa tidak terdapat gas oksigen dan nitrogen di atmosfer',
+              'Karena gravitasi di khatulistiwa memantulkan seluruh cahaya Aurora ke Bulan',
+              'Karena lapisan Termosfer hanya menyelimuti daerah kutub saja'
+            ],
+            correct: 0,
+            explanation: 'Medan magnet Bumi melindungi wilayah ekuator dari partikel bermuatan angin Matahari dan mengarahkannya sepanjang garis gaya magnet menuju kutub utara dan selatan.'
+          },
+          {
+            q: 'Warna cahaya Aurora yang paling umum terlihat berwarna hijau terang pada ketinggian 100–200 km di Termosfer dihasilkan oleh eksitasi atom gas...',
+            options: [
+              'Oksigen atomik',
+              'Karbon monoksida',
+              'Uap air murni',
+              'Gas metana'
+            ],
+            correct: 0,
+            explanation: 'Ketika elektron berenergi tinggi menumbuk atom oksigen pada ketinggian sekitar 100–200 km, atom tersebut melepaskan foton cahaya berwarna hijau khas Aurora.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        name: 'Eksosfer & Mitigasi Bencana',
+        subtitle: 'Satelit Cuaca BMKG & Aksi Mitigasi Hidrometeorologi',
+        altitude: '> 700 km dpl',
+        color: 'from-amber-600 to-slate-950',
+        icon: '🛰️',
+        simType: 'exosphere',
+        materialHTML: `
+          <p><strong>Eksosfer</strong> adalah lapisan atmosfer terluar (> 700 km hingga ~10.000 km dpl) yang berbatasan langsung dengan ruang angkasa antarplanet (<em>Geokorona</em>).</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-300">
+            <li><strong>Gravitasi Sangat Lemah:</strong> Molekul gas ringan seperti Hidrogen dan Helium bergerak bebas tanpa saling bertumbukan dan sebagian lepas ke ruang angkasa.</li>
+            <li><strong>Orbit Satelit Cuaca & Mitigasi Bencana:</strong> Wilayah di lapisan ini dan ruang angkasa di atasnya menjadi lokasi orbit satelit cuaca (seperti <strong>Satelit Himawari-9</strong> yang digunakan <strong>BMKG RI</strong> untuk memantau pertumbuhan awan hujan dan peringatan dini bencana hidrometeorologi di Kabupaten Luwu).</li>
+          </ul>
+        `,
+        questions: [
+          {
+            q: 'BMKG memanfaatkan citra satelit cuaca geostasioner (seperti Himawari-9) yang mengorbit di atas lapisan Eksosfer untuk mengeluarkan peringatan dini cuaca ekstrem di Kabupaten Luwu. Keunggulan utama pemantauan satelit dari ketinggian luar angkasa tersebut adalah...',
+            options: [
+              'Dapat menghentikan pembentukan awan kumulonimbus secara langsung menggunakan sinar laser',
+              'Mampu mengamati pergerakan massa awan, suhu puncak awan, dan potensi hujan lebat dalam cakupan wilayah yang sangat luas secara berkelanjutan (real-time)',
+              'Dapat mengukur secara langsung kadar air tanah di kedalaman 10 meter di bawah permukaan',
+              'Menggantikan seluruh peran stasiun pengamatan curah hujan otomatis di permukaan Bumi'
+            ],
+            correct: 1,
+            explanation: 'Satelit cuaca geostasioner berputar seirama dengan rotasi Bumi sehingga terus memantau wilayah Indonesia 24 jam penuh, mendeteksi pertumbuhan awan konvektif penghasil hujan lebat dan angin kencang sebelum mencapai daratan.'
+          },
+          {
+            q: 'Karakteristik fisika yang membedakan lapisan Eksosfer dari empat lapisan atmosfer di bawahnya adalah...',
+            options: [
+              'Memiliki tekanan udara tertinggi dan konsentrasi gas karbon dioksida paling pekat',
+              'Gaya gravitasi Bumi sangat lemah sehingga atom-atom gas ringan (Hidrogen dan Helium) dapat terlepas ke ruang angkasa tanpa bertumbukan',
+              'Merupakan tempat terbentuknya seluruh hujan orografis dan angin fohn',
+              'Memiliki lapisan ozon kedua yang lebih tebal daripada di Stratosfer'
+            ],
+            correct: 1,
+            explanation: 'Di Eksosfer, lintasan bebas rata-rata molekul sangat panjang sehingga atom gas ringan yang berkecepatan tinggi dapat melepaskan diri dari gravitasi Bumi menuju ruang antarplanet.'
+          },
+          {
+            q: 'Sebagai pelajar SMAN 1 Luwu yang telah menuntaskan penjelajahan 5 lapisan atmosfer, langkah integratif paling efektif untuk mengurangi risiko bencana hidrometeorologi (banjir & kekeringan) di lingkungan sekitar adalah...',
+            options: [
+              'Mengabaikan informasi prakiraan cuaca harian karena perubahan iklim tidak dapat diprediksi',
+              'Mengakses informasi peringatan dini cuaca resmi BMKG, menjaga tutupan vegetasi/hutan daerah aliran sungai (DAS), dan mengurangi emisi karbon harian',
+              'Membakar sampah plastik secara terbuka agar asapnya naik menutup lubang ozon',
+              'Membangun permukiman padat tepat di bantaran sungai untuk memudahkan akses air saat kemarau'
+            ],
+            correct: 1,
+            explanation: 'Mitigasi bencana hidrometeorologi yang efektif memadukan literasi informasi peringatan dini BMKG, konservasi vegetasi untuk menjaga siklus hidrologi lokal, serta aksi nyata pengurangan emisi gas rumah kaca.'
+          },
+          {
+            q: 'Satelit penginderaan jauh berorbit polar (Low Earth Orbit) yang melintasi kutub pada ketinggian sekitar 700–900 km di bagian bawah lapisan Eksosfer sangat bermanfaat bagi perencanaan wilayah Kabupaten Luwu karena...',
+            options: [
+              'Dapat memetakan tutupan lahan, luas sawah terdampak kekeringan, dan pemantauan pesisir Teluk Bone dengan resolusi spasial tinggi',
+              'Dapat menarik awan hujan dari samudra ke daratan menggunakan medan magnet',
+              'Dapat menurunkan suhu udara perkotaan secara langsung sebesar 5°C',
+              'Hanya dapat mengambil gambar pada saat terjadi gerhana matahari total'
+            ],
+            correct: 0,
+            explanation: 'Satelit orbit rendah/polar di bagian bawah Eksosfer berada relatif dekat dengan permukaan Bumi sehingga mampu menghasilkan citra multispektral beresolusi tinggi untuk pemetaan lahan dan pertanian.'
+          },
+          {
+            q: 'Bagian terluar dari lapisan Eksosfer yang tersusun atas awan atom hidrogen netral yang sangat tipis dan berpendar lemah dalam spektrum ultraviolet saat terkena radiasi Matahari dikenal sebagai...',
+            options: [
+              'Geokorona',
+              'Tropopause',
+              'Litosfer',
+              'Ozonosfer'
+            ],
+            correct: 0,
+            explanation: 'Geokorona adalah bagian terluar Eksosfer yang membentang hingga puluhan ribu kilometer ke ruang angkasa dan memancarkan pendaran cahaya ultraviolet (Lyman-alpha).'
+          },
+          {
+            q: 'Berdasarkan citra inframerah satelit cuaca BMKG, terdeteksi gugusan awan dengan suhu puncak sangat dingin (mencapai -75°C hingga -85°C) bergerak menuju wilayah Belopa dan sekitarnya. Interpretasi mitigasi yang paling tepat bagi warga adalah...',
+            options: [
+              'Menjemur hasil panen di lapangan terbuka karena cuaca dipastikan cerah sepanjang hari',
+              'Waspada terhadap potensi hujan lebat disertai kilat/petir dan angin kencang akibat pertumbuhan awan Kumulonimbus yang menjulang tinggi',
+              'Menyiapkan peralatan seluncur es karena suhu permukaan akan turun di bawah 0°C',
+              'Mengosongkan seluruh penampungan air bersih karena musim kemarau panjang dimulai'
+            ],
+            correct: 1,
+            explanation: 'Semakin rendah (dingin) suhu puncak awan pada citra inframerah satelit, semakin tinggi puncak awan tersebut menembus tropopause, menandakan awan Kumulonimbus matang penghasil cuaca ekstrem.'
+          },
+          {
+            q: 'Peningkatan konsentrasi gas rumah kaca (CO₂, CH₄, N₂O) di atmosfer akibat aktivitas manusia mengubah kesetimbangan radiasi Bumi dengan cara...',
+            options: [
+              'Menahan sebagian radiasi gelombang panjang (inframerah) yang dipancarkan kembali oleh permukaan Bumi sehingga suhu rata-rata global meningkat',
+              'Menghancurkan lapisan Eksosfer sehingga satelit komunikasi jatuh ke Bumi',
+              'Menghentikan seluruh proses penguapan air laut di wilayah tropis',
+              'Membuat jarak antara Bumi dan Matahari semakin dekat setiap tahun'
+            ],
+            correct: 0,
+            explanation: 'Gas rumah kaca transparan terhadap cahaya tampak Matahari namun menyerap dan memancarkan kembali radiasi panas inframerah dari permukaan Bumi, memicu pemanasan global dan perubahan iklim.'
+          }
+        ]
+      }
+    ];
+
+    // 3. STATE & STORAGE REKAP NILAI GURU
+    const STORAGE_KEY_RECORDS = 'geoatmo_sman1luwu_records_v1';
+    const STORAGE_KEY_WEBHOOK = 'geoatmo_sman1luwu_webhook_v1';
+
+    const DEFAULT_RECORDS = [
+      {
+        name: 'Andi Pratama',
+        studentClass: 'Kelas X.4',
+        score: 940,
+        predicate: 'MASTER ATMOSFER',
+        date: '23 Nov 2026',
+        reflection: 'Memahami dampak El Nino di Luwu dan berkomitmen melakukan penghijauan sekolah serta hemat energi.'
+      },
+      {
+        name: 'Siti Rahmawati',
+        studentClass: 'Kelas X.4',
+        score: 920,
+        predicate: 'MASTER ATMOSFER',
+        date: '23 Nov 2026',
+        reflection: 'Lapisan ozon sangat vital melindungi kehidupan; saya berkomitmen mengurangi plastik sekali pakai.'
+      },
+      {
+        name: 'Muh. Fajar',
+        studentClass: 'Kelas X.4',
+        score: 880,
+        predicate: 'PENJELAJAH TANGGUH',
+        date: '23 Nov 2026',
+        reflection: 'Aktif memantau informasi cuaca BMKG sebelum beraktivitas dan menjaga kebersihan saluran air.'
+      },
+      {
+        name: 'Nurul Azizah',
+        studentClass: 'Kelas X.4',
+        score: 960,
+        predicate: 'MASTER ATMOSFER',
+        date: '23 Nov 2026',
+        reflection: 'Setiap lapisan atmosfer punya peran unik; mari jaga Bumi kita dari pemanasan global bersama-sama.'
+      }
+    ];
+
+    let gameState = {
+      studentName: '',
+      studentClass: 'Kelas X.4',
+      unlockedLevel: 1,
+      completedLevels: [],
+      levelScores: {},
+      levelCorrect: {},
+      sessionQuestionsByLevel: {},
+      currentLevelId: 1,
+      currentQuestionIdx: 0,
+      currentLevelTempScore: 0,
+      currentLevelTempCorrect: 0,
+      timerInterval: null,
+      timeLeft: 45,
+      answeredCurrent: false
+    };
+
+    // Membuat paket 3 soal acak per level + mengacak posisi jawaban (A, B, C, D) setiap sesi baru
+    function generateRandomizedSessionQuestions() {
+      const sessionMap = {};
+      LEVELS_DATA.forEach(lvl => {
+        const pickedQuestions = fisherYatesShuffle(lvl.questions).slice(0, 3);
+        sessionMap[lvl.id] = pickedQuestions.map(qItem => {
+          const indexedOptions = qItem.options.map((text, idx) => ({
+            text,
+            isCorrect: idx === qItem.correct
+          }));
+          const shuffledOptions = fisherYatesShuffle(indexedOptions);
+          return {
+            q: qItem.q,
+            options: shuffledOptions.map(o => o.text),
+            correct: shuffledOptions.findIndex(o => o.isCorrect),
+            explanation: qItem.explanation
+          };
+        });
+      });
+      return sessionMap;
+    }
+
+    function loadTeacherRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(DEFAULT_RECORDS));
+          return [...DEFAULT_RECORDS];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_RECORDS];
+      }
+    }
+
+    function saveTeacherRecord(newRecord) {
+      try {
+        const records = loadTeacherRecords();
+        const existingIdx = records.findIndex(
+          r => r.name.toLowerCase() === newRecord.name.toLowerCase() && r.studentClass === newRecord.studentClass
+        );
+        if (existingIdx >= 0) {
+          records[existingIdx] = newRecord;
+        } else {
+          records.push(newRecord);
+        }
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+
+        const webhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK);
+        if (webhookUrl && webhookUrl.startsWith('https://')) {
+          fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newRecord)
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function saveWebhookConfig() {
+      playSFX('click');
+      const urlVal = document.getElementById('inputWebhookUrl').value.trim();
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, urlVal);
+      showToast(urlVal ? 'URL Google Sheets API berhasil disimpan!' : 'URL Webhook dikosongkan (mode lokal aktif).', 'success');
+    }
+
+    function getTotalScore() {
+      return Object.values(gameState.levelScores).reduce((sum, val) => sum + val, 0);
+    }
+
+    function getTotalCorrect() {
+      return Object.values(gameState.levelCorrect).reduce((sum, val) => sum + val, 0);
+    }
+
+    // 4. NAVIGASI & UI HELPERS
+    function showView(viewId) {
+      ['viewHome', 'viewMap', 'viewMaterial', 'viewQuiz', 'viewFinal'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      clearInterval(gameState.timerInterval);
+      playSFX('click');
+      showView('viewHome');
+    }
+
+    function openModal(modalId) {
+      playSFX('click');
+      if (modalId === 'modalDashboard') {
+        renderTeacherDashboard();
+      }
+      document.getElementById(modalId).classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      playSFX('click');
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-atmoNavy border-atmoCyan text-white',
+        warning: 'bg-amber-900/95 border-atmoGold text-amber-100',
+        success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100'
+      };
+      toast.className = `px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function updateScoreDisplays() {
+      const total = getTotalScore();
+      document.getElementById('topScoreVal').textContent = total;
+      document.getElementById('mapScoreVal').textContent = total;
+      if (gameState.studentName) {
+        document.getElementById('headerScoreBadge').classList.remove('hidden');
+        document.getElementById('headerScoreBadge').classList.add('flex');
+      }
+    }
+
+    // 5. PETA MISI & SISTEM LEVEL LOCKING
+    function startAdventure() {
+      const nameInput = document.getElementById('inputStudentName').value.trim();
+      const classInput = document.getElementById('inputStudentClass').value;
+
+      if (!nameInput) {
+        playSFX('wrong');
+        showToast('Silakan masukkan Nama Lengkap terlebih dahulu!', 'warning');
+        document.getElementById('inputStudentName').focus();
+        return;
+      }
+
+      playSFX('click');
+      gameState.studentName = nameInput;
+      gameState.studentClass = classInput;
+      gameState.unlockedLevel = 1;
+      gameState.completedLevels = [];
+      gameState.levelScores = {};
+      gameState.levelCorrect = {};
+      gameState.sessionQuestionsByLevel = generateRandomizedSessionQuestions();
+
+      document.getElementById('mapStudentName').textContent = gameState.studentName;
+      document.getElementById('mapStudentClass').textContent = gameState.studentClass;
+      updateScoreDisplays();
+      renderMissionMap();
+      showView('viewMap');
+      showToast('Sesi dimulai! Soal & urutan jawaban telah diacak otomatis.', 'info');
+    }
+
+    function restartNewSession() {
+      closeModal('modalCertificate');
+      if (!gameState.studentName) {
+        goHome();
+        return;
+      }
+      gameState.unlockedLevel = 1;
+      gameState.completedLevels = [];
+      gameState.levelScores = {};
+      gameState.levelCorrect = {};
+      gameState.sessionQuestionsByLevel = generateRandomizedSessionQuestions();
+      document.getElementById('inputReflection').value = '';
+      updateScoreDisplays();
+      renderMissionMap();
+      showView('viewMap');
+      showToast('Sesi baru dimulai dengan paket soal & opsi jawaban teracak!', 'success');
+    }
+
+    function renderMissionMap() {
+      const container = document.getElementById('missionCardsContainer');
+      container.innerHTML = '';
+
+      const completedCount = gameState.completedLevels.length;
+      document.getElementById('mapProgressText').textContent = `${completedCount} / 5 Zona Selesai`;
+      document.getElementById('mapProgressBar').style.width = `${(completedCount / 5) * 100}%`;
+
+      LEVELS_DATA.forEach(lvl => {
+        const isCompleted = gameState.completedLevels.includes(lvl.id);
+        const isUnlocked = lvl.id <= gameState.unlockedLevel;
+        const lvlScore = gameState.levelScores[lvl.id] || 0;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-4 sm:p-5 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          isCompleted
+            ? 'bg-emerald-950/60 border-emerald-500/50'
+            : isUnlocked
+            ? 'bg-atmoDark/90 border-atmoGold/60 shadow-lg'
+            : 'bg-slate-900/60 border-slate-800 opacity-70'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${lvl.color} flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-md">
+              ${isUnlocked ? lvl.icon : '🔒'}
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-atmoCyan">LEVEL ${lvl.id} • ${lvl.altitude}</span>
+                ${isCompleted ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">✓ TUNTAS</span>' : ''}
+                ${!isUnlocked ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">TERKUNCI</span>' : ''}
+              </div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white mt-1">${lvl.name}</h3>
+              <p class="text-xs sm:text-sm text-slate-300">${lvl.subtitle}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+            ${isCompleted ? `<span class="text-xs font-bold text-atmoGold">Skor: ${lvlScore}/200</span>` : ''}
+            <button 
+              onclick="selectLevel(${lvl.id})" 
+              class="btn-game px-4 py-2.5 rounded-xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 ${
+                isCompleted
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  : isUnlocked
+                  ? 'bg-gradient-to-r from-atmoGold to-amber-500 text-atmoDark shadow'
+                  : 'bg-slate-800 text-slate-400 cursor-not-allowed'
+              }"
+            >
+              ${isCompleted ? '🔄 Ulangi Zona' : isUnlocked ? '🚀 Jelajahi Zona' : '🔒 Terkunci'}
+            </button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (completedCount === 5) {
+        document.getElementById('allCompletedBanner').classList.remove('hidden');
+      } else {
+        document.getElementById('allCompletedBanner').classList.add('hidden');
+      }
+    }
+
+    function selectLevel(levelId) {
+      if (levelId > gameState.unlockedLevel) {
+        playSFX('wrong');
+        showToast(`Zona terkunci! Selesaikan Level ${levelId - 1} terlebih dahulu.`, 'warning');
+        return;
+      }
+
+      playSFX('click');
+      gameState.currentLevelId = levelId;
+      const lvl = LEVELS_DATA.find(l => l.id === levelId);
+
+      document.getElementById('matLevelBadge').textContent = `LEVEL ${lvl.id} DARI 5`;
+      document.getElementById('matTitle').textContent = `${lvl.icon} ${lvl.name}: ${lvl.subtitle}`;
+      document.getElementById('simAltitudeBadge').textContent = `Ketinggian: ${lvl.altitude}`;
+      document.getElementById('matContent').innerHTML = lvl.materialHTML;
+
+      renderInteractiveSimulation(lvl.simType);
+      showView('viewMaterial');
+    }
+
+    // 6. SIMULASI INTERAKTIF PER LAPISAN ATMOSFER
+    function renderInteractiveSimulation(simType) {
+      const box = document.getElementById('simulationWidget');
+
+      if (simType === 'troposphere') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-atmoCyan">Simulasi Gradien Termometrik & ENSO (Kabupaten Luwu)</span>
+              <div class="flex gap-1.5">
+                <button onclick="setEnsoMode('normal')" id="btnEnsoNormal" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-atmoCyan text-atmoDark">Normal</button>
+                <button onclick="setEnsoMode('elnino')" id="btnEnsoElnino" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white">El Nino ☀️</button>
+                <button onclick="setEnsoMode('lanina')" id="btnEnsoLanina" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white">La Nina 🌧️</button>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/90 border border-slate-700 p-3 flex items-center justify-center">
+              <svg id="tropoSvg" viewBox="0 0 360 95" class="w-full max-w-md h-24">
+                <rect x="0" y="72" width="360" height="23" fill="#065F46" rx="4"/>
+                <polygon points="210,72 275,20 340,72" fill="#047857"/>
+                <text x="275" y="66" text-anchor="middle" fill="#D1FAE5" font-size="9" font-weight="bold">Peg. Latimojong</text>
+                <text x="75" y="86" text-anchor="middle" fill="#A7F3D0" font-size="9" font-weight="bold">Pesisir Belopa (Teluk Bone)</text>
+                <circle id="svgSun" cx="55" cy="24" r="13" fill="#FBBF24"/>
+                <g id="svgClouds">
+                  <ellipse cx="135" cy="26" rx="22" ry="9" fill="#E2E8F0"/>
+                  <ellipse cx="152" cy="24" rx="18" ry="8" fill="#CBD5E1"/>
+                </g>
+                <g id="svgRain" opacity="0.6">
+                  <line x1="130" y1="38" x2="126" y2="54" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="145" y1="38" x2="141" y2="54" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="160" y1="38" x2="156" y2="54" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div id="ensoStatusText" class="p-3 rounded-lg bg-slate-800/90 text-xs text-slate-200 border border-slate-700">
+              <strong>Mode Normal:</strong> Angin pasat bertiup normal membawa uap air ke perairan Sulawesi; curah hujan seimbang untuk pertanian Kabupaten Luwu.
+            </div>
+            <div class="pt-1">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Geser Ketinggian Wilayah Luwu: <strong id="altValLabel" class="text-atmoGold">0 mdpl (Pesisir Belopa)</strong></span>
+                <span>Suhu Udara: <strong id="tempValLabel" class="text-atmoCyan">31.0°C</strong></span>
+              </div>
+              <input type="range" min="0" max="3000" step="500" value="0" oninput="updateTroposphereSlider(this.value)" class="w-full accent-atmoGold cursor-pointer" />
+            </div>
+          </div>
+        `;
+      } else if (simType === 'stratosphere') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-purple-300">Simulasi Perlindungan Lapisan Ozon (O₃) terhadap Radiasi UV</span>
+              <span id="ozoneStatusBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Ozon Tebal (Aman)</span>
+            </div>
+            <div class="rounded-xl bg-slate-950/90 border border-slate-700 p-3 flex items-center justify-center">
+              <svg viewBox="0 0 360 80" class="w-full max-w-md h-20">
+                <circle cx="35" cy="40" r="16" fill="#F59E0B"/>
+                <text x="35" y="70" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="bold">Matahari</text>
+                <line x1="58" y1="28" x2="175" y2="28" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <line x1="58" y1="40" x2="175" y2="40" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <line x1="58" y1="52" x2="175" y2="52" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <rect id="svgOzoneShield" x="178" y="10" width="16" height="60" rx="6" fill="#38BDF8" opacity="0.85"/>
+                <text x="186" y="78" text-anchor="middle" fill="#7DD3FC" font-size="8" font-weight="bold">Ozon (O₃)</text>
+                <line id="svgUvPass" x1="198" y1="40" x2="310" y2="40" stroke="#E879F9" stroke-width="1.5" opacity="0.25"/>
+                <circle cx="325" cy="40" r="16" fill="#0284C7"/>
+                <text x="325" y="70" text-anchor="middle" fill="#BAE6FD" font-size="9" font-weight="bold">Bumi</text>
+              </svg>
+            </div>
+            <div>
+              <label class="text-xs text-slate-300 block mb-1">Ketebalan Lapisan Ozon (Dobson Unit): <strong id="ozoneDuVal" class="text-atmoGold">300 DU</strong></label>
+              <input type="range" min="100" max="350" step="25" value="300" oninput="updateOzoneSlider(this.value)" class="w-full accent-purple-400 cursor-pointer" />
+            </div>
+            <div id="ozoneEffectDesc" class="p-3 rounded-lg bg-slate-800/90 text-xs text-slate-200 border border-slate-700">
+              ✅ <strong>98% Radiasi UV-B terserap!</strong> Permukaan Bumi terlindungi dengan baik, indeks UV dalam batas aman bagi ekosistem.
+            </div>
+          </div>
+        `;
+      } else if (simType === 'mesosphere') {
+        box.innerHTML = `
+          <div class="space-y-3 text-center">
+            <p class="text-xs font-bold text-atmoCyan">Simulasi Gesekan Meteoroid di Lapisan Mesosfer (-90°C)</p>
+            <div class="relative h-24 rounded-xl bg-slate-950 overflow-hidden border border-slate-700 flex items-center justify-center">
+              <div id="meteorVisual" class="transition-all duration-700 text-xl sm:text-2xl px-2">☄️ Meteoroid memasuki Mesosfer (75 km)...</div>
+            </div>
+            <button onclick="triggerMeteorSim()" class="btn-game px-4 py-2 rounded-lg bg-atmoGold text-atmoDark font-bold text-xs">
+              🔥 Uji Masuknya Meteoroid ke Mesosfer
+            </button>
+          </div>
+        `;
+      } else if (simType === 'thermosphere') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold text-emerald-300">Simulasi Pemantulan Gelombang Radio Ionosfer</span>
+              <button onclick="toggleIonosphereWave()" class="btn-game px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                📡 Pancarkan Sinyal Radio HF
+              </button>
+            </div>
+            <div id="ionoVisual" class="p-3 rounded-lg bg-slate-900 border border-emerald-500/30 text-xs text-slate-200">
+              Stasiun Pemancar Radio di Makassar memancarkan gelombang HF menuju Ionosfer (ketinggian ~250 km)... Klik tombol untuk melihat pemantulan!
+            </div>
+          </div>
+        `;
+      } else if (simType === 'exosphere') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold text-atmoGold">Simulasi Pemantauan Satelit Cuaca Geostasioner BMKG (Himawari-9)</span>
+              <button onclick="scanWeatherSatellite()" class="btn-game px-3 py-1 rounded-lg bg-atmoCyan text-atmoDark text-xs font-bold">
+                🛰️ Pindai Awan Sulawesi Selatan
+              </button>
+            </div>
+            <div id="satVisual" class="p-3 rounded-lg bg-slate-900 border border-atmoCyan/30 text-xs text-slate-200">
+              Satelit Himawari-9 mengorbit di atas Eksosfer (35.800 km) memantau suhu puncak awan di atas Kabupaten Luwu & Teluk Bone.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function setEnsoMode(mode) {
+      playSFX('click');
+      const desc = document.getElementById('ensoStatusText');
+      const svgSun = document.getElementById('svgSun');
+      const svgClouds = document.getElementById('svgClouds');
+      const svgRain = document.getElementById('svgRain');
+
+      ['btnEnsoNormal', 'btnEnsoElnino', 'btnEnsoLanina'].forEach(id => {
+        document.getElementById(id).className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white';
+      });
+      if (mode === 'normal') {
+        document.getElementById('btnEnsoNormal').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-atmoCyan text-atmoDark';
+        if (svgSun) svgSun.setAttribute('r', '13');
+        if (svgClouds) svgClouds.setAttribute('opacity', '0.85');
+        if (svgRain) svgRain.setAttribute('opacity', '0.6');
+        desc.innerHTML = '<strong>Mode Normal:</strong> Angin pasat bertiup normal membawa uap air ke perairan Sulawesi; curah hujan seimbang untuk pertanian Kabupaten Luwu.';
+      } else if (mode === 'elnino') {
+        document.getElementById('btnEnsoElnino').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-atmoGold text-atmoDark';
+        if (svgSun) svgSun.setAttribute('r', '18');
+        if (svgClouds) svgClouds.setAttribute('opacity', '0.15');
+        if (svgRain) svgRain.setAttribute('opacity', '0');
+        desc.innerHTML = '☀️ <strong>Mode El Nino (Peringatan Kekeringan):</strong> Suhu muka laut Indonesia mendingin, pembentukan awan hujan di Luwu berkurang drastis. Petani perlu menghemat air irigasi dan waspada karhutla!';
+      } else {
+        document.getElementById('btnEnsoLanina').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-400 text-atmoDark';
+        if (svgSun) svgSun.setAttribute('r', '8');
+        if (svgClouds) svgClouds.setAttribute('opacity', '1');
+        if (svgRain) svgRain.setAttribute('opacity', '1');
+        desc.innerHTML = '🌧️ <strong>Mode La Nina (Peringatan Hujan Lebat):</strong> Uap air menumpuk di perairan Indonesia, curah hujan meningkat tajam di Sulawesi Selatan. Waspada banjir luapan sungai dan tanah longsor!';
+      }
+    }
+
+    function updateTroposphereSlider(alt) {
+      const altitude = parseInt(alt, 10);
+      const temp = (31 - (altitude / 100) * 0.6).toFixed(1);
+      let loc = 'Pesisir Belopa';
+      if (altitude >= 2500) loc = 'Puncak Pegunungan Latimojong';
+      else if (altitude >= 1500) loc = 'Dataran Tinggi Bastem';
+      else if (altitude >= 500) loc = 'Perbukitan Kaki Gunung';
+
+      document.getElementById('altValLabel').textContent = `${altitude} mdpl (${loc})`;
+      document.getElementById('tempValLabel').textContent = `${temp}°C`;
+    }
+
+    function updateOzoneSlider(du) {
+      const val = parseInt(du, 10);
+      document.getElementById('ozoneDuVal').textContent = `${val} DU`;
+      const badge = document.getElementById('ozoneStatusBadge');
+      const desc = document.getElementById('ozoneEffectDesc');
+      const shield = document.getElementById('svgOzoneShield');
+      const uvPass = document.getElementById('svgUvPass');
+
+      if (val >= 250) {
+        badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        badge.textContent = 'Ozon Tebal (Aman)';
+        if (shield) shield.setAttribute('opacity', '0.9');
+        if (uvPass) { uvPass.setAttribute('opacity', '0.2'); uvPass.setAttribute('stroke-width', '1.5'); }
+        desc.innerHTML = '✅ <strong>98% Radiasi UV-B terserap!</strong> Permukaan Bumi terlindungi dengan baik, indeks UV dalam batas aman bagi ekosistem.';
+      } else if (val >= 175) {
+        badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+        badge.textContent = 'Ozon Menipis (Waspada)';
+        if (shield) shield.setAttribute('opacity', '0.5');
+        if (uvPass) { uvPass.setAttribute('opacity', '0.6'); uvPass.setAttribute('stroke-width', '3'); }
+        desc.innerHTML = '⚠️ <strong>Ozon menipis akibat emisi CFC!</strong> Radiasi UV-B meningkat, gunakan tabir surya dan kurangi penggunaan bahan perusak ozon.';
+      } else {
+        badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+        badge.textContent = 'Lubang Ozon (Bahaya Ekstrem)';
+        if (shield) shield.setAttribute('opacity', '0.2');
+        if (uvPass) { uvPass.setAttribute('opacity', '1'); uvPass.setAttribute('stroke-width', '5'); }
+        desc.innerHTML = '🚨 <strong>Bahaya Radiasi UV Ekstrem!</strong> Risiko tinggi kanker kulit, katarak, dan kematian fitoplankton laut.';
+      }
+    }
+
+    function triggerMeteorSim() {
+      playSFX('click');
+      const vis = document.getElementById('meteorVisual');
+      vis.innerHTML = '🔥 Gesekan molekul udara di Mesosfer memanaskan meteor hingga 2.000°C...';
+      setTimeout(() => {
+        playSFX('correct');
+        vis.innerHTML = '✨ <strong>Meteor terbakar habis menjadi bintang jatuh!</strong> Permukaan Bumi aman terlindungi.';
+      }, 850);
+    }
+
+    function toggleIonosphereWave() {
+      playSFX('correct');
+      document.getElementById('ionoVisual').innerHTML =
+        '📡 <strong>Sinyal Terpantul Sempurna!</strong> Gelombang radio HF dipantulkan oleh lapisan ion bermuatan listrik di Ionosfer (250 km) sehingga siaran dapat diterima hingga ribuan kilometer melampaui cakrawala.';
+    }
+
+    function scanWeatherSatellite() {
+      playSFX('correct');
+      document.getElementById('satVisual').innerHTML =
+        '🛰️ <strong>Hasil Pemindaian Himawari-9 (BMKG):</strong> Terdeteksi pertumbuhan awan konvektif di sekitar Teluk Bone & dataran tinggi Luwu pada sore hari. Sistem peringatan dini cuaca diteruskan ke masyarakat!';
+    }
+
+    // 7. KUIS HOTS ENGINE (45s TIMER + SKOR REAL-TIME + PEMBAHASAN BMKG)
+    function startLevelQuiz() {
+      playSFX('click');
+      const lvl = LEVELS_DATA.find(l => l.id === gameState.currentLevelId);
+      // Pilih 3 soal acak dari bank soal dan acak urutan opsi jawaban A, B, C, D setiap kali kuis dimulai
+      const pickedQuestions = fisherYatesShuffle(lvl.questions).slice(0, 3);
+      gameState.sessionQuestionsByLevel[gameState.currentLevelId] = pickedQuestions.map(qItem => {
+        const indexedOptions = qItem.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === qItem.correct
+        }));
+        const shuffledOptions = fisherYatesShuffle(indexedOptions);
+        return {
+          q: qItem.q,
+          options: shuffledOptions.map(o => o.text),
+          correct: shuffledOptions.findIndex(o => o.isCorrect),
+          explanation: qItem.explanation
+        };
+      });
+
+      gameState.currentQuestionIdx = 0;
+      gameState.currentLevelTempScore = 0;
+      gameState.currentLevelTempCorrect = 0;
+      showView('viewQuiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(gameState.timerInterval);
+      gameState.answeredCurrent = false;
+      gameState.timeLeft = 45;
+
+      const lvl = LEVELS_DATA.find(l => l.id === gameState.currentLevelId);
+      const levelQuestions = gameState.sessionQuestionsByLevel[lvl.id] || lvl.questions.slice(0, 3);
+      const qObj = levelQuestions[gameState.currentQuestionIdx];
+
+      document.getElementById('quizLevelLabel').textContent = `LEVEL ${lvl.id} • ${lvl.name.toUpperCase()}`;
+      document.getElementById('quizProgressLabel').textContent = `Soal ${gameState.currentQuestionIdx + 1} dari ${levelQuestions.length}`;
+      document.getElementById('quizQuestionText').textContent = qObj.q;
+
+      const fb = document.getElementById('quizFeedbackBanner');
+      fb.classList.add('hidden');
+
+      const optsContainer = document.getElementById('quizOptionsContainer');
+      optsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `optBtn_${idx}`;
+        btn.onclick = () => handleAnswer(idx);
+        btn.className =
+          'btn-game w-full text-left p-3.5 sm:p-4 rounded-2xl bg-atmoDark/90 hover:bg-atmoNavy border border-slate-600 text-slate-100 flex items-start gap-3 transition-all';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-atmoCyan/20 text-atmoCyan font-display font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+          <span class="fluid-quiz-text leading-snug">${optText}</span>
+        `;
+        optsContainer.appendChild(btn);
+      });
+
+      updateTimerUI();
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLeft--;
+        updateTimerUI();
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerInterval);
+          handleAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const box = document.getElementById('timerBox');
+      const txt = document.getElementById('timerText');
+      txt.textContent = `${gameState.timeLeft}s`;
+      if (gameState.timeLeft <= 10) {
+        box.className = 'flex items-center gap-2 px-4 py-2 rounded-2xl bg-rose-950 border-2 border-rose-500 text-rose-300 font-display font-extrabold text-base sm:text-lg animate-pulse';
+      } else {
+        box.className = 'flex items-center gap-2 px-4 py-2 rounded-2xl bg-atmoDark border-2 border-atmoCyan text-atmoCyan font-display font-extrabold text-base sm:text-lg';
+      }
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (gameState.answeredCurrent) return;
+      gameState.answeredCurrent = true;
+      clearInterval(gameState.timerInterval);
+
+      const lvl = LEVELS_DATA.find(l => l.id === gameState.currentLevelId);
+      const levelQuestions = gameState.sessionQuestionsByLevel[lvl.id] || lvl.questions.slice(0, 3);
+      const qObj = levelQuestions[gameState.currentQuestionIdx];
+      const isCorrect = selectedIdx === qObj.correct;
+
+      // Perhitungan skor: 3 soal per level, total maksimal 200 poin per level (5 level = 1000 poin)
+      const qCap = gameState.currentQuestionIdx === 0 ? 66 : 67;
+      let earnedPoints = 0;
+
+      if (isCorrect) {
+        playSFX('correct');
+        const speedRatio = Math.max(0.85, Math.min(1, (gameState.timeLeft + 10) / 45));
+        earnedPoints = Math.min(qCap, Math.round(qCap * speedRatio));
+        if (gameState.timeLeft >= 25) earnedPoints = qCap;
+        gameState.currentLevelTempScore += earnedPoints;
+        gameState.currentLevelTempCorrect += 1;
+      } else {
+        playSFX('wrong');
+      }
+
+      qObj.options.forEach((_, idx) => {
+        const btn = document.getElementById(`optBtn_${idx}`);
+        btn.disabled = true;
+        if (idx === qObj.correct) {
+          btn.className =
+            'w-full text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-900/90 border-2 border-emerald-400 text-white flex items-start gap-3 shadow-lg';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className =
+            'w-full text-left p-3.5 sm:p-4 rounded-2xl bg-rose-950/90 border-2 border-rose-500 text-rose-200 flex items-start gap-3';
+        } else {
+          btn.className =
+            'w-full text-left p-3.5 sm:p-4 rounded-2xl bg-slate-900/50 border border-slate-800 text-slate-400 flex items-start gap-3 opacity-65';
+        }
+      });
+
+      const fb = document.getElementById('quizFeedbackBanner');
+      const fbTitle = document.getElementById('feedbackStatusTitle');
+      const fbText = document.getElementById('feedbackExplanationText');
+      const btnNext = document.getElementById('btnNextQuestion');
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-emerald-950/90 border-emerald-400 space-y-2';
+        fbTitle.className = 'font-display font-extrabold text-base sm:text-lg text-emerald-300';
+        fbTitle.textContent = `✅ Jawaban Benar! (+${earnedPoints} Poin)`;
+      } else if (selectedIdx === -1) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-amber-950/90 border-amber-400 space-y-2';
+        fbTitle.className = 'font-display font-extrabold text-base sm:text-lg text-amber-300';
+        fbTitle.textContent = '⏱️ Waktu Habis! (+0 Poin)';
+      } else {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border-2 bg-rose-950/90 border-rose-500 space-y-2';
+        fbTitle.className = 'font-display font-extrabold text-base sm:text-lg text-rose-300';
+        fbTitle.textContent = '❌ Kurang Tepat! (+0 Poin)';
+      }
+
+      fbText.textContent = qObj.explanation;
+      btnNext.textContent =
+        gameState.currentQuestionIdx < levelQuestions.length - 1
+          ? 'Soal Berikutnya →'
+          : 'Selesaikan Zona Ini 🏁';
+    }
+
+    function nextQuestion() {
+      playSFX('click');
+      const lvl = LEVELS_DATA.find(l => l.id === gameState.currentLevelId);
+      const levelQuestions = gameState.sessionQuestionsByLevel[lvl.id] || lvl.questions.slice(0, 3);
+      if (gameState.currentQuestionIdx < levelQuestions.length - 1) {
+        gameState.currentQuestionIdx++;
+        renderQuestion();
+      } else {
+        completeCurrentLevel();
+      }
+    }
+
+    function completeCurrentLevel() {
+      const lvlId = gameState.currentLevelId;
+      const prevBest = gameState.levelScores[lvlId] || 0;
+      if (gameState.currentLevelTempScore >= prevBest) {
+        gameState.levelScores[lvlId] = gameState.currentLevelTempScore;
+        gameState.levelCorrect[lvlId] = gameState.currentLevelTempCorrect;
+      }
+
+      if (!gameState.completedLevels.includes(lvlId)) {
+        gameState.completedLevels.push(lvlId);
+      }
+
+      if (lvlId < 5 && gameState.unlockedLevel === lvlId) {
+        gameState.unlockedLevel = lvlId + 1;
+      }
+
+      updateScoreDisplays();
+      playSFX('fanfare');
+      showToast(`Zona Level ${lvlId} Tuntas! Skor Zona: ${gameState.currentLevelTempScore}/200`, 'success');
+
+      if (gameState.completedLevels.length === 5) {
+        openFinalReflection();
+      } else {
+        renderMissionMap();
+        showView('viewMap');
+      }
+    }
+
+    // 8. HALAMAN AKHIR, REFLEKSI & SERTIFIKAT OTOMATIS
+    function getPredicate(score) {
+      if (score >= 900) return 'MASTER ATMOSFER';
+      if (score >= 800) return 'PENJELAJAH TANGGUH';
+      if (score >= 700) return 'KADET METEOROLOGI';
+      return 'PENJELAJAH PEMULA';
+    }
+
+    function openFinalReflection() {
+      playSFX('fanfare');
+      const totalScore = getTotalScore();
+      const totalCorrect = getTotalCorrect();
+      const pred = getPredicate(totalScore);
+
+      document.getElementById('finalNameDisplay').textContent = gameState.studentName;
+      document.getElementById('finalClassDisplay').textContent = gameState.studentClass;
+      document.getElementById('finalTotalScore').textContent = totalScore;
+      document.getElementById('finalCorrectCount').textContent = `${totalCorrect}/15`;
+      document.getElementById('finalPredicateBadge').textContent = `PREDIKAT: ${pred}`;
+
+      showView('viewFinal');
+    }
+
+    function submitAndOpenCertificate() {
+      const reflectionText = document.getElementById('inputReflection').value.trim();
+      if (!reflectionText) {
+        playSFX('wrong');
+        showToast('Tuliskan terlebih dahulu Jurnal Refleksi Deep Learning kamu!', 'warning');
+        document.getElementById('inputReflection').focus();
+        return;
+      }
+
+      playSFX('fanfare');
+      const totalScore = getTotalScore();
+      const pred = getPredicate(totalScore);
+      const todayStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      saveTeacherRecord({
+        name: gameState.studentName,
+        studentClass: gameState.studentClass,
+        score: totalScore,
+        predicate: pred,
+        date: todayStr,
+        reflection: reflectionText
+      });
+
+      document.getElementById('certStudentName').textContent = gameState.studentName.toUpperCase();
+      document.getElementById('certStudentClass').textContent = `${gameState.studentClass} — SMAN 1 Luwu`;
+      document.getElementById('certScoreVal').textContent = `${totalScore} / 1000`;
+      document.getElementById('certBadgeVal').textContent = pred;
+      document.getElementById('certReflectionQuote').textContent = `"${reflectionText}"`;
+      document.getElementById('certDateVal').textContent = `Belopa (SMAN 1 Luwu), ${todayStr}`;
+
+      openModal('modalCertificate');
+    }
+
+    // Ekspor Sertifikat Kelulusan ke File Gambar PNG Resolusi Tinggi via HTML5 Canvas
+    function downloadCertificatePNG() {
+      playSFX('click');
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1400;
+        canvas.height = 980;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = '#0B3C5D';
+        ctx.lineWidth = 16;
+        ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
+
+        ctx.strokeStyle = '#F3B54A';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(54, 54, canvas.width - 108, canvas.height - 108);
+
+        ctx.textAlign = 'center';
+
+        ctx.fillStyle = '#0B3C5D';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('PEMERINTAH PROVINSI SULAWESI SELATAN • DINAS PENDIDIKAN', 700, 125);
+
+        ctx.font = '800 38px sans-serif';
+        ctx.fillText('SMA NEGERI 1 LUWU', 700, 175);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px sans-serif';
+        ctx.fillText('Program 10.000 Karya Digital Guru Tahun 2026 • Mata Pelajaran Geografi Fase E', 700, 210);
+
+        ctx.beginPath();
+        ctx.moveTo(160, 238);
+        ctx.lineTo(1240, 238);
+        ctx.strokeStyle = '#0B3C5D';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#D97706';
+        ctx.font = '800 48px sans-serif';
+        ctx.fillText('SERTIFIKAT KELULUSAN MISI', 700, 315);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '22px sans-serif';
+        ctx.fillText('Diberikan dengan bangga kepada:', 700, 368);
+
+        const sName = document.getElementById('certStudentName').textContent;
+        const sClass = document.getElementById('certStudentClass').textContent;
+        const sScore = document.getElementById('certScoreVal').textContent;
+        const sBadge = document.getElementById('certBadgeVal').textContent;
+        const sDate = document.getElementById('certDateVal').textContent;
+
+        ctx.fillStyle = '#0B3C5D';
+        ctx.font = '800 46px sans-serif';
+        ctx.fillText(sName, 700, 435);
+
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(sClass, 700, 478);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '21px sans-serif';
+        ctx.fillText('Telah berhasil menuntaskan eksplorasi interaktif 5 lapisan atmosfer dan studi kasus HOTS pada', 700, 535);
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('“GeoAtmo Adventure: Jelajah Fenomena Atmosfer Kelas X (v1.0)”', 700, 568);
+
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(360, 605, 680, 105);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(360, 605, 680, 105);
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('SKOR AKHIR', 520, 640);
+        ctx.fillText('PREDIKAT LENCANA', 860, 640);
+
+        ctx.fillStyle = '#0B3C5D';
+        ctx.font = '800 32px sans-serif';
+        ctx.fillText(sScore, 520, 682);
+
+        ctx.fillStyle = '#D97706';
+        ctx.font = '800 28px sans-serif';
+        ctx.fillText(sBadge, 860, 682);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#334155';
+        ctx.font = '19px sans-serif';
+        ctx.fillText(sDate, 1220, 775);
+
+        ctx.fillStyle = '#0B3C5D';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('Guru Mata Pelajaran Geografi,', 1220, 805);
+
+        ctx.fillStyle = '#0284C7';
+        ctx.font = '16px monospace';
+        ctx.fillText('✓ Terverifikasi Digital • SMAN 1 Luwu', 1220, 845);
+
+        ctx.fillStyle = '#0B3C5D';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('Fithrahuddin Yunus Pawi, S.Si', 1220, 888);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 17px sans-serif';
+        ctx.fillText('Karya Digital Guru Geografi SMAN 1 Luwu — Lisensi CC BY-NC-SA 4.0', 140, 888);
+
+        const link = document.createElement('a');
+        link.download = `Sertifikat_GeoAtmo_${sName.replace(/\s+/g, '_')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Sertifikat PNG berhasil diunduh!', 'success');
+      } catch (err) {
+        showToast('Gunakan tombol Cetak / Simpan PDF jika unduhan gambar diblokir browser.', 'warning');
+      }
+    }
+
+    function renderTeacherDashboard() {
+      const records = loadTeacherRecords();
+      const savedWebhook = localStorage.getItem(STORAGE_KEY_WEBHOOK) || '';
+      const webhookInput = document.getElementById('inputWebhookUrl');
+      if (webhookInput) webhookInput.value = savedWebhook;
+
+      const tbody = document.getElementById('dashboardTableBody');
+      tbody.innerHTML = '';
+
+      let sumScore = 0;
+      let passCount = 0;
+
+      records.forEach((rec, index) => {
+        sumScore += rec.score;
+        if (rec.score >= 800) passCount++;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/60 transition-colors';
+        tr.innerHTML = `
+          <td class="p-3 text-slate-400 font-semibold">${index + 1}</td>
+          <td class="p-3 font-bold text-white">${escapeHTML(rec.name)}</td>
+          <td class="p-3 text-atmoCyan font-semibold">${escapeHTML(rec.studentClass)}</td>
+          <td class="p-3 font-display font-extrabold text-atmoGold">${rec.score}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${
+              rec.score >= 800 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
+            }">${escapeHTML(rec.predicate)}</span>
+          </td>
+          <td class="p-3 text-slate-300 text-xs max-w-xs">${escapeHTML(rec.reflection)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const avg = records.length ? Math.round(sumScore / records.length) : 0;
+      const passRate = records.length ? Math.round((passCount / records.length) * 100) : 0;
+
+      document.getElementById('dashTotalStudents').textContent = records.length;
+      document.getElementById('dashAvgScore').textContent = avg;
+      document.getElementById('dashPassRate').textContent = `${passRate}%`;
+    }
+
+    function copyDashboardSummary() {
+      playSFX('click');
+      const records = loadTeacherRecords();
+      let text = 'REKAP NILAI GEOATMO ADVENTURE — SMAN 1 LUWU (Guru: Fithrahuddin Yunus Pawi, S.Si)\n';
+      records.forEach((r, idx) => {
+        text += `${idx + 1}. ${r.name} (${r.studentClass}) - Skor: ${r.score}/1000 [${r.predicate}] | Refleksi: ${r.reflection}\n`;
+      });
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Rekap nilai berhasil disalin ke papan klip!', 'success');
+      } catch (e) {
+        showToast('Gagal menyalin teks rekap.', 'warning');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function exportDashboardCSV() {
+      playSFX('click');
+      const records = loadTeacherRecords();
+      let csv = 'No,Nama Peserta Didik,Kelas,Skor Akhir,Predikat,Tanggal,Jurnal Refleksi Deep Learning\n';
+      records.forEach((r, idx) => {
+        const cleanRef = `"${(r.reflection || '').replace(/"/g, '""')}"`;
+        const cleanName = `"${(r.name || '').replace(/"/g, '""')}"`;
+        csv += `${idx + 1},${cleanName},"${r.studentClass}",${r.score},"${r.predicate}","${r.date}",${cleanRef}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_Nilai_GeoAtmo_Adventure_SMAN1Luwu.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV Rekap Nilai berhasil diunduh!', 'success');
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTeacherRecords();
+    });
+  </script>
+</body>
+</html>
